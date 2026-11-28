@@ -33,23 +33,24 @@
                 <thead>
                     <tr>
                         <th>Nome</th>
+                        <th class="no-sort">Casos</th>
                         <th>Cargo</th>
                         <th>Matrícula</th>
                         <th>Email</th>
                         <th>Telefone</th>
-                        <th class="no-sort">Ações</th>
+                        <th class="no-sort">Relatório</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for inv in investigadores %}
                     <tr>
                         <td><a href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">{{ inv.nome }}</a></td>
+                        <td><a class="inv-ver-casos" href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">Ver casos →</a></td>
                         <td>{{ inv.cargo or '—' }}</td>
                         <td>{{ inv.matricula or '—' }}</td>
                         <td>{{ inv.email or '—' }}</td>
                         <td>{{ inv.telefone or '—' }}</td>
                         <td>
-                            <a class="inv-link" href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">Ver casos →</a>
                             <a class="btn-export-pdf btn-export-pdf--sm" href="{{ url_for('exportar_pdf_investigador', investigador_id=inv.id) }}">PDF</a>
                         </td>
                     </tr>

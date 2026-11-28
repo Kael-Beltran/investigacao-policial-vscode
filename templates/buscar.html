@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Busca Global | Investigação Policial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dossie.css') }}">
+</head>
+<body class="site">
+
+{% set ativo = 'buscar' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Pesquisa <span class="red">Global</span></h1>
+    <p>Localize casos, suspeitos, evidências, testemunhas e investigadores em todo o banco de dados.</p>
+
+    <form class="search-bar" action="{{ url_for('buscar') }}" method="GET" role="search" style="max-width:640px;margin-bottom:32px;">
+        <input
+            type="search"
+            name="q"
+            value="{{ termo }}"
+            placeholder="Digite um título, nome, CPF, matrícula, local ou palavra-chave..."
+            autofocus
+        >
+        <button type="submit">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            Pesquisar
+        </button>
+    </form>
+
+    {% if termo %}
+        <p style="border-left:0;padding-left:0;margin-bottom:28px;">
+            Encontrados <strong>{{ total }}</strong> {{ 'resultado' if total == 1 else 'resultados' }} para <strong>“{{ termo }}”</strong>.
+        </p>
+
+        {% if total == 0 %}
+            <div class="dossie-vazio">Nenhum registro corresponde à sua busca. Tente outro termo ou protocolo.</div>
+        {% else %}
+            {% if resultados.casos %}
+            <section class="search-results-group">
+                <h2>Casos <span class="tab-count">{{ resultados.casos|length }}</span></h2>
+                <div class="dossie-list">
+                    {% for c in resultados.casos %}
+                        <a class="dossie-item" href="{{ url_for('detalhes_caso', caso_id=c.id) }}">
+                            <div class="dossie-item-main">
+                                <span class="protocolo-tag">{{ c.id|protocolo_caso }}</span>
+                                <div class="dossie-item-body">
+                                    <h3>{{ c.titulo }}</h3>
+                                    <p>{{ c.tipo_crime or 'Ocorrência' }}{% if c.local_ocorrencia %} · {{ c.local_ocorrencia }}{% endif %}</p>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--{{ c.status|status_classe }}">{{ c.status or 'Em andamento' }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if resultados.suspeitos %}
+            <section class="search-results-group">
+                <h2>Suspeitos <span class="tab-count">{{ resultados.suspeitos|length }}</span></h2>
+                <div class="dossie-list">
+                    {% for s in resultados.suspeitos %}
+                        <div class="dossie-item">
+                            <div class="dossie-item-main">
+                                <img class="avatar avatar--md avatar--suspeito" src="{{ url_for('static', filename='img/avatar-suspeito.svg') }}" alt="" width="42" height="42" loading="lazy">
+                                <div class="dossie-item-body">
+                                    <h3>{{ s.nome }}</h3>
+                                    <p>CPF: {{ s.cpf|formatar_cpf }}{% if s.endereco %} · {{ s.endereco }}{% endif %}</p>
+                                </div>
+                            </div>
+                            <div class="acoes-tabela">
+                                {% if s.caso_id %}
+                                    <a class="btn-acao btn-acao--sm" href="{{ url_for('detalhes_caso', caso_id=s.caso_id) }}#aba-suspeitos">{{ s.caso_id|protocolo_caso }}</a>
+                                {% endif %}
+                                <a class="btn-export-pdf btn-export-pdf--sm" href="{{ url_for('exportar_pdf_suspeito', registro_id=s.id) }}">PDF</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if resultados.evidencias %}
+            <section class="search-results-group">
+                <h2>Evidências <span class="tab-count">{{ resultados.evidencias|length }}</span></h2>
+                <div class="dossie-list">
+                    {% for e in resultados.evidencias %}
+                        <a class="dossie-item" href="{{ url_for('detalhes_evidencia', evidencia_id=e.id) }}">
+                            <div class="dossie-item-main">
+                                <span class="protocolo-tag">{{ e.id|codigo_evidencia }}</span>
+                                <div class="dossie-item-body">
+                                    <h3>{{ e.tipo or 'Evidência' }}</h3>
+                                    <p>{{ e.descricao }}</p>
+                                </div>
+                            </div>
+                            {% if e.caso_id %}
+                                <span class="cat-badge">{{ e.caso_id|protocolo_caso }}</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if resultados.testemunhas %}
+            <section class="search-results-group">
+                <h2>Testemunhas <span class="tab-count">{{ resultados.testemunhas|length }}</span></h2>
+                <div class="dossie-list">
+                    {% for t in resultados.testemunhas %}
+                        <a class="dossie-item" href="{{ url_for('detalhes_testemunha', testemunha_id=t.id) }}">
+                            <div class="dossie-item-main">
+                                <img class="avatar avatar--md avatar--testemunha" src="{{ url_for('static', filename='img/avatar-testemunha.svg') }}" alt="" width="42" height="42" loading="lazy">
+                                <div class="dossie-item-body">
+                                    <h3>{{ t.nome }}</h3>
+                                    <p>{{ t.telefone or 'Sem telefone' }}{% if t.depoimento %} · “{{ t.depoimento[:120] }}”{% endif %}</p>
+                                </div>
+                            </div>
+                            {% if t.caso_id %}
+                                <span class="cat-badge">{{ t.caso_id|protocolo_caso }}</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if resultados.investigadores %}
+            <section class="search-results-group">
+                <h2>Investigadores <span class="tab-count">{{ resultados.investigadores|length }}</span></h2>
+                <div class="dossie-list">
+                    {% for inv in resultados.investigadores %}
+                        <a class="dossie-item" href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">
+                            <div class="dossie-item-main">
+                                <img class="avatar avatar--md" src="{{ url_for('static', filename='img/avatar-investigador.svg') }}" alt="" width="42" height="42" loading="lazy">
+                                <div class="dossie-item-body">
+                                    <h3>{{ inv.nome }}</h3>
+                                    <p>{{ inv.cargo or 'Investigador' }}{% if inv.matricula %} · Mat. {{ inv.matricula }}{% endif %}</p>
+                                </div>
+                            </div>
+                            <span class="btn-acao btn-acao--sm">Ver ficha →</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        <div class="dossie-vazio">Digite uma palavra-chave acima para pesquisar em todos os registros do sistema.</div>
+    {% endif %}
+</div>
+
+</body>
+</html>

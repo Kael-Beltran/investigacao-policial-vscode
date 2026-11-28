@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ testemunha.nome }} — Testemunha | Investigação Policial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dossie.css') }}">
+</head>
+<body class="site">
+
+  {% set ativo = 'testemunhas' %}
+  {% include '_cabecalho.html' %}
+
+  <main class="dossie-shell">
+    <div class="dossie-top-nav">
+      <a href="{{ url_for('pagina_testemunhas') }}" class="dossie-back">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Voltar para testemunhas
+      </a>
+      <a href="{{ url_for('exportar_pdf_testemunha', registro_id=testemunha.id) }}" class="btn-export-pdf">
+        Exportar ficha em PDF
+      </a>
+    </div>
+
+    <article class="ficha-card">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px;">
+        <img class="avatar avatar--lg avatar--testemunha" src="{{ url_for('static', filename='img/avatar-testemunha.svg') }}" alt="" width="42" height="42" loading="lazy">
+        <div>
+          <div class="dossie-kicker" style="margin-bottom:8px;">
+            <span class="protocolo-tag">TEST-#{{ '%04d'|format(testemunha.id) }}</span>
+            <span class="cat-badge">Testemunha</span>
+          </div>
+          <h1 class="dossie-title">{{ testemunha.nome }}</h1>
+        </div>
+      </div>
+
+      <dl class="ficha-grid">
+        <div class="dossie-meta-item">
+          <dt>Telefone de Contato</dt>
+          <dd>{{ testemunha.telefone or 'Não informado' }}</dd>
+        </div>
+        <div class="dossie-meta-item">
+          <dt>Endereço</dt>
+          <dd>{{ testemunha.endereco or 'Não informado' }}</dd>
+        </div>
+        <div class="dossie-meta-item">
+          <dt>Caso Vinculado</dt>
+          <dd>{{ testemunha.caso_id|protocolo_caso if testemunha.caso_id else 'Sem vínculo' }}</dd>
+        </div>
+      </dl>
+
+      <section class="depoimento-box">
+        <h2>
+          Transcrição Oficial do Depoimento
+        </h2>
+        <p>{{ testemunha.depoimento or 'Nenhum depoimento registrado para esta testemunha.' }}</p>
+      </section>
+
+      {% if testemunha.caso_id %}
+        <div class="caso-vinculo-box">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span class="protocolo-tag">{{ testemunha.caso_id|protocolo_caso }}</span>
+              {% if testemunha.caso_status %}
+                <span class="status-badge status-badge--{{ testemunha.caso_status|status_classe }}">{{ testemunha.caso_status }}</span>
+              {% endif %}
+            </div>
+            <strong>{{ testemunha.caso_titulo or ('Caso #' ~ testemunha.caso_id) }}</strong>
+            {% if testemunha.caso_tipo_crime %}
+              <div style="font-size:12.5px;color:#8c8c90;margin-top:2px;">{{ testemunha.caso_tipo_crime }}</div>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('detalhes_caso', caso_id=testemunha.caso_id) }}#aba-testemunhas" class="btn-acao-red">
+            Abrir dossiê do caso →
+          </a>
+        </div>
+      {% endif %}
+    </article>
+  </main>
+
+</body>
+</html>

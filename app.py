@@ -351,6 +351,27 @@ def home():
     return render_template("index.html")
 
 
+@app.route("/painel")
+def painel():
+    totais = consultar(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM casos) AS casos,
+            (SELECT COUNT(*) FROM evidencias) AS evidencias,
+            (SELECT COUNT(*) FROM suspeitos) AS suspeitos,
+            (SELECT COUNT(*) FROM testemunhas) AS testemunhas
+        """
+    )
+    return render_template(
+        "painel.html",
+        totais=totais[0] if totais else None,
+        ultimos_casos=consultar("SELECT * FROM casos ORDER BY id DESC LIMIT 5"),
+        ultimas_evidencias=consultar("SELECT * FROM evidencias ORDER BY id DESC LIMIT 5"),
+        ultimos_suspeitos=consultar("SELECT * FROM suspeitos ORDER BY id DESC LIMIT 5"),
+        ultimas_testemunhas=consultar("SELECT * FROM testemunhas ORDER BY id DESC LIMIT 5")
+    )
+
+
 @app.route("/casos")
 def pagina_casos():
     return render_template(
@@ -600,11 +621,19 @@ def salvar_suspeito():
 
 @app.route("/salvar-evidencia", methods=["POST"])
 def salvar_evidencia():
+    tipo = campo("tipo")
+    if tipo == "Outro":
+        especificado = campo("tipo_outro")
+        if not especificado:
+            flash("Especifique o tipo da evidência.", "erro")
+            return redirect(url_for("pagina_nova_evidencia"))
+        tipo = f"Outro: {especificado[:100]}"
+
     ok = executar(
         "INSERT INTO evidencias (descricao, tipo, local_encontrada, data_coleta, caso_id) VALUES (%s, %s, %s, %s, %s)",
         (
             campo("descricao"),
-            campo("tipo"),
+            tipo,
             campo("local_encontrada"),
             campo("data_coleta"),
             campo("caso_id")

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Investigação Policial – Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='painel.css') }}">
+</head>
+<body class="site">
+
+{% set ativo = 'painel' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Painel: <span class="red">Últimos registros</span></h1>
+
+    {% if totais %}
+    <div class="painel-totais">
+        <div class="painel-total painel-total--casos"><b>{{ totais.casos }}</b><span>Casos</span></div>
+        <div class="painel-total"><b>{{ totais.evidencias }}</b><span>Evidências</span></div>
+        <div class="painel-total"><b>{{ totais.suspeitos }}</b><span>Suspeitos</span></div>
+        <div class="painel-total"><b>{{ totais.testemunhas }}</b><span>Testemunhas</span></div>
+    </div>
+    {% endif %}
+
+    <section class="painel-bloco painel-principal">
+        <div class="painel-cab">
+            <h2>Casos recentes</h2>
+            <a class="painel-todos" href="{{ url_for('pagina_casos') }}">Ver todos os casos →</a>
+        </div>
+        <div class="painel-casos">
+            {% for caso in ultimos_casos %}
+            <a class="painel-caso" href="{{ url_for('detalhes_caso', caso_id=caso.id) }}">
+                <small>Caso #{{ caso.id }} · {{ caso.tipo_crime or 'Tipo não informado' }}</small>
+                <strong>{{ caso.titulo or 'Sem título' }}</strong>
+                <span>{{ (caso.descricao or 'Sem descrição')|truncate(110) }}</span>
+            </a>
+            {% else %}
+            <p class="painel-vazio">Nenhum caso registrado.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <h2 class="painel-sub">Outros registros recentes</h2>
+
+    <div class="painel-grade">
+
+        <section class="painel-bloco">
+            <h2>Últimas evidências</h2>
+            {% for ev in ultimas_evidencias %}
+            <div class="painel-item">
+                <strong>{{ ev.tipo or 'Sem tipo' }}</strong>
+                <span>{{ (ev.descricao or '')|truncate(70) }}{% if ev.caso_id %} · Caso #{{ ev.caso_id }}{% endif %}</span>
+            </div>
+            {% else %}
+            <p class="painel-vazio">Nenhuma evidência registrada.</p>
+            {% endfor %}
+        </section>
+
+        <section class="painel-bloco">
+            <h2>Últimos suspeitos</h2>
+            {% for sus in ultimos_suspeitos %}
+            <div class="painel-item">
+                <strong>{{ sus.nome or 'Sem nome' }}</strong>
+                <span>{% if sus.caso_id %}Caso #{{ sus.caso_id }}{% else %}Sem caso vinculado{% endif %}</span>
+            </div>
+            {% else %}
+            <p class="painel-vazio">Nenhum suspeito cadastrado.</p>
+            {% endfor %}
+        </section>
+
+        <section class="painel-bloco">
+            <h2>Últimas testemunhas</h2>
+            {% for t in ultimas_testemunhas %}
+            <div class="painel-item">
+                <strong>{{ t.nome or 'Sem nome' }}</strong>
+                <span>{% if t.caso_id %}Caso #{{ t.caso_id }}{% else %}Sem caso vinculado{% endif %}</span>
+            </div>
+            {% else %}
+            <p class="painel-vazio">Nenhuma testemunha cadastrada.</p>
+            {% endfor %}
+        </section>
+
+    </div>
+</div>
+
+</body>
+</html>

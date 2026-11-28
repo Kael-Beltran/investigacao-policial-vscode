@@ -3,6 +3,7 @@
 
   <ul class="capa-menu site-menu" aria-label="Principal">
     <li><a href="{{ url_for('home') }}" {% if ativo == 'inicio' %}aria-current="page"{% endif %}>Início</a></li>
+    <li><a href="{{ url_for('painel') }}" {% if ativo == 'painel' %}aria-current="page"{% endif %}>Painel</a></li>
     <li><a href="{{ url_for('pagina_casos') }}" {% if ativo == 'casos' %}aria-current="page"{% endif %}>Casos</a></li>
     <li><a href="{{ url_for('pagina_investigadores') }}" {% if ativo == 'investigadores' %}aria-current="page"{% endif %}>Investigadores</a></li>
     <li><a href="{{ url_for('pagina_suspeitos') }}" {% if ativo == 'suspeitos' %}aria-current="page"{% endif %}>Suspeitos</a></li>
