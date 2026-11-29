@@ -1,5 +1,6 @@
 import os
 import re
+import unicodedata
 from datetime import date
 import calendar
 import psycopg2
@@ -110,6 +111,21 @@ def validar_data_nascimento(data_texto):
         return False
 
     return True
+
+def nome_arquivo(texto, padrao="arquivo"):
+    """Transforma um titulo em nome de arquivo seguro (sem acentos ou simbolos)."""
+    texto = unicodedata.normalize("NFKD", str(texto or ""))
+    texto = texto.encode("ascii", "ignore").decode("ascii")
+    texto = re.sub(r"[^A-Za-z0-9]+", "_", texto).strip("_")[:60]
+    return texto or padrao
+
+
+def titulo_do_caso(caso_id):
+    if not caso_id:
+        return None
+    caso = consultar("SELECT titulo FROM casos WHERE id = %s", (caso_id,))
+    return caso[0]["titulo"] if caso else None
+
 
 def consultar(sql, params=()):
     con = conectar()
@@ -698,7 +714,7 @@ def exportar_pdf_caso(caso_id):
         arquivo,
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"caso_{caso_id}.pdf"
+        download_name=f"{nome_arquivo(caso['titulo'], f'caso_{caso_id}')}.pdf"
     )
 
 
@@ -726,22 +742,26 @@ def exportar_pdf_investigador(investigador_id):
         arquivo,
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"investigador_{investigador_id}.pdf"
+        download_name=f"investigador_{nome_arquivo(investigador[0]['nome'], str(investigador_id))}.pdf"
     )
 
 
 @app.route("/exportar-pdf-suspeitos")
 def exportar_pdf_suspeitos():
-    dados = consultar("SELECT * FROM suspeitos ORDER BY id")
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM suspeitos WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM suspeitos ORDER BY id")
     arquivo = criar_pdf_registro(
-        "Relatorio de Suspeitos",
+        f"Suspeitos do Caso #{caso_id}" if caso_id else "Relatorio de Suspeitos",
         dados,
         [("ID", "id"), ("Nome", "nome"), ("CPF", "cpf"),
          ("Data de nascimento", "data_nascimento"), ("Endereco", "endereco"),
          ("Caso ID", "caso_id")]
     )
     return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
-                     download_name="relatorio_suspeitos.pdf")
+                     download_name=(f"suspeitos_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_suspeitos.pdf"))
 
 
 @app.route("/exportar-pdf-suspeito/<int:registro_id>")
@@ -779,24 +799,34 @@ def exportar_pdf_investigadores():
 
 @app.route("/exportar-pdf-evidencias")
 def exportar_pdf_evidencias():
-    dados = consultar("SELECT * FROM evidencias ORDER BY id")
-    arquivo = criar_pdf_registro("Relatorio de Evidencias", dados,
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM evidencias WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM evidencias ORDER BY id")
+    arquivo = criar_pdf_registro(
+        f"Evidencias do Caso #{caso_id}" if caso_id else "Relatorio de Evidencias", dados,
         [("ID", "id"), ("Descricao", "descricao"), ("Tipo", "tipo"),
          ("Local encontrada", "local_encontrada"), ("Data da coleta", "data_coleta"),
          ("Caso ID", "caso_id")])
     return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
-                     download_name="relatorio_evidencias.pdf")
+                     download_name=(f"evidencias_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_evidencias.pdf"))
 
 
 @app.route("/exportar-pdf-testemunhas")
 def exportar_pdf_testemunhas():
-    dados = consultar("SELECT * FROM testemunhas ORDER BY id")
-    arquivo = criar_pdf_registro("Relatorio de Testemunhas", dados,
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM testemunhas WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM testemunhas ORDER BY id")
+    arquivo = criar_pdf_registro(
+        f"Testemunhas do Caso #{caso_id}" if caso_id else "Relatorio de Testemunhas", dados,
         [("ID", "id"), ("Nome", "nome"), ("Telefone", "telefone"),
          ("Endereco", "endereco"), ("Depoimento", "depoimento"),
          ("Caso ID", "caso_id")])
     return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
-                     download_name="relatorio_testemunhas.pdf")
+                     download_name=(f"testemunhas_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_testemunhas.pdf"))
 
 
 @app.route("/exportar-pdf-evidencia/<int:registro_id>")

@@ -121,3 +121,11 @@ body .btn-solid:hover {
     width: 100%;
   }
 }
+
+@media (max-width: 600px) {
+  body .btn-export-pdf {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+  }
+}

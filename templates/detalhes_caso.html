@@ -305,7 +305,7 @@
 
             <div class="secao-cab">
                 <h2 class="secao-titulo"><span>01.</span> Suspeitos</h2>
-                <a href="{{ url_for('exportar_pdf_suspeitos') }}" class="btn-export-pdf btn-export-pdf--sm">Todos os suspeitos</a>
+                <a href="{{ url_for('exportar_pdf_suspeitos', caso_id=caso.id) }}" class="btn-export-pdf btn-export-pdf--sm">PDF dos suspeitos deste caso</a>
             </div>
 
             <div class="lista">
@@ -332,7 +332,7 @@
 
             <div class="secao-cab">
                 <h2 class="secao-titulo"><span>02.</span> Evidências</h2>
-                <a href="{{ url_for('exportar_pdf_evidencias') }}" class="btn-export-pdf btn-export-pdf--sm">Todas as evidências</a>
+                <a href="{{ url_for('exportar_pdf_evidencias', caso_id=caso.id) }}" class="btn-export-pdf btn-export-pdf--sm">PDF das evidências deste caso</a>
             </div>
 
             <div class="lista">
@@ -359,7 +359,7 @@
 
             <div class="secao-cab">
                 <h2 class="secao-titulo"><span>03.</span> Testemunhas</h2>
-                <a href="{{ url_for('exportar_pdf_testemunhas') }}" class="btn-export-pdf btn-export-pdf--sm">Todas as testemunhas</a>
+                <a href="{{ url_for('exportar_pdf_testemunhas', caso_id=caso.id) }}" class="btn-export-pdf btn-export-pdf--sm">PDF das testemunhas deste caso</a>
             </div>
 
             <div class="lista">

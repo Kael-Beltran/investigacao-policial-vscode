@@ -122,3 +122,41 @@ table.js-datatable thead > tr > th.dt-orderable-desc:hover { outline: none; back
   .dt-container .dt-search input { min-width: 0; width: 100%; margin: 6px 0 0; }
   .dt-container .dt-search label { display: block; }
 }
+
+@media (max-width: 900px) {
+  .tabela-dados {
+    padding: 12px 10px 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabela-dados table.js-datatable {
+    min-width: 560px;
+  }
+
+  .tabela-dados table.js-datatable thead th,
+  .tabela-dados table.js-datatable tbody td {
+    padding: 12px 10px;
+  }
+
+  .dt-container .dt-layout-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .dt-container .dt-layout-cell {
+    width: 100%;
+  }
+
+  .dt-container .dt-search,
+  .dt-container .dt-length,
+  .dt-container .dt-info {
+    text-align: left;
+  }
+
+  .dt-container .dt-paging {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
