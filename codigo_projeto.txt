@@ -1,0 +1,7779 @@
+﻿
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\js\cadastrar_suspeito.js =====
+
+'use strict';
+
+const form = document.querySelector('#suspectForm');
+const cpfInput = document.querySelector('#cpf');
+const birthInput = document.querySelector('#nascimento');
+const message = document.querySelector('#formMessage');
+
+if (birthInput) {
+  birthInput.max = new Date().toISOString().split('T')[0];
+}
+
+cpfInput?.addEventListener('input', (event) => {
+  const digits = event.target.value.replace(/\D/g, '').slice(0, 11);
+  let formatted = digits;
+
+  if (digits.length > 9) {
+    formatted = digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{1,2}).*/, '$1.$2.$3-$4');
+  } else if (digits.length > 6) {
+    formatted = digits.replace(/^(\d{3})(\d{3})(\d{1,3}).*/, '$1.$2.$3');
+  } else if (digits.length > 3) {
+    formatted = digits.replace(/^(\d{3})(\d{1,3}).*/, '$1.$2');
+  }
+
+  event.target.value = formatted;
+  event.target.classList.remove('invalid');
+});
+
+form?.querySelectorAll('input').forEach((input) => {
+  input.addEventListener('input', () => input.classList.remove('invalid'));
+  input.addEventListener('change', () => input.classList.remove('invalid'));
+});
+
+form?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  message.textContent = '';
+  message.classList.remove('success');
+
+  const requiredFields = [...form.querySelectorAll('[required]')];
+  let firstInvalidField = null;
+
+  requiredFields.forEach((field) => {
+    const empty = !field.value.trim();
+    const cpfIncomplete = field.id === 'cpf' && field.value.replace(/\D/g, '').length !== 11;
+    const invalid = empty || cpfIncomplete || !field.checkValidity();
+
+    field.classList.toggle('invalid', invalid);
+    if (invalid && !firstInvalidField) firstInvalidField = field;
+  });
+
+  if (firstInvalidField) {
+    message.textContent = firstInvalidField.id === 'cpf' && firstInvalidField.value
+      ? 'Digite um CPF com 11 nÃºmeros.'
+      : 'Verifique os campos obrigatÃ³rios antes de continuar.';
+    firstInvalidField.focus();
+    return;
+  }
+
+  if (birthInput.value && new Date(`${birthInput.value}T00:00:00`) > new Date()) {
+    birthInput.classList.add('invalid');
+    message.textContent = 'A data de nascimento nÃ£o pode estar no futuro.';
+    birthInput.focus();
+    return;
+  }
+
+  form.submit();
+});
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\js\index.js =====
+
+(function(){
+  var svg=document.getElementById('skyline'),s=7,out='';
+  function r(){s=(s*9301+49297)%233280;return s/233280}
+  var x=0;
+  while(x<1000){
+    var w=30+r()*60,h=120+r()*(r()>.85?420:240),y=600-h;
+    out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#0a0a0c"/>';
+    for(var wy=y+10;wy<598;wy+=11){
+      for(var wx=x+5;wx<x+w-6;wx+=8){
+        if(r()>.72) out+='<rect x="'+wx+'" y="'+wy+'" width="3" height="4" fill="#e8d9a8" opacity="'+(.35+r()*.6).toFixed(2)+'"/>';
+      }
+    }
+    x+=w+r()*6;
+  }
+  svg.innerHTML=out;
+})();
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\add_info.css =====
+
+.container {
+  max-width: 900px;
+  margin: 120px auto 40px auto;
+  padding: 20px;
+  color: #f4f4f2;
+}
+
+.container h1 {
+  font-family:"Manrope",sans-serif;
+  color: #fff;
+  font-size: 2.5rem;
+  border-bottom: 2px solid #e84545;
+  padding-bottom: 10px;
+  margin: 0 0 30px;
+}
+
+.container h1 span.red { color: #e84545; }
+
+.container > p { color: #8c8c90; margin: 0 0 28px; }
+
+.grid-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.option-card {
+  display: block;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid #e84545;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  transition: background .2s, transform .2s;
+}
+
+.option-card:hover {
+  background: rgba(200, 32, 31, 0.1);
+  transform: translateY(-2px);
+}
+
+.option-card h3 {
+  margin: 0 0 10px;
+  font-family:"Manrope",sans-serif;
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.option-card p { margin: 0; color: #8c8c90; font-size: 14px; line-height: 1.6; }
+
+.back-btn {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 10px 20px;
+  background-color: #e84545;
+  color: #fff;
+  font-family:"Manrope",sans-serif;
+  border-radius: 4px;
+  transition: background .3s;
+}
+
+.back-btn:hover { background-color: #b81f26; }
+
+@media (max-width: 700px) {
+  .grid-options { grid-template-columns: 1fr; }
+}
+
+html, body { font-family: "Manrope", sans-serif; }
+body { background-color: #0c0c0d; color: #f4f4f2; }
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon,
+.form-label,
+label {
+  align-items: center;
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.nav-item svg,
+.menu-item svg,
+.feature-item svg,
+.card-icon svg,
+.action-icon svg,
+.icon-text svg,
+.nav-item i,
+.menu-item i,
+.feature-item i,
+.card-icon i,
+.action-icon i,
+.icon-text i {
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\adicionar_evidencia.css =====
+
+*{box-sizing:border-box}
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;--surface:#18181a;--surface-soft:#202024;
+  --line:#ffffff1c;--text:#f4f4f2;--muted:#8c8c90;
+  --red:#e84545;--red-dark:#b81f26
+}
+
+body{
+  margin:0;min-height:100vh;padding:34px 22px;
+  color:var(--text);font-family:Manrope,sans-serif;
+  background:radial-gradient(ellipse at 12% 12%,#82161d2b,transparent 34%),radial-gradient(ellipse at 90% 90%,#82161d1a,transparent 32%),var(--bg)
+}
+
+a{color:inherit;text-decoration:none}
+
+.page-shell{
+  width:min(100%,900px);margin:auto
+}
+
+.page-back{
+  width:min(100%,900px);margin:0 auto 22px
+}
+
+.back-link{
+  display:inline-flex;align-items:center;
+  padding:11px 15px;border:1px solid var(--line);border-radius:5px;
+  color:#ded9d5;font:600 11px Manrope,sans-serif;transition:.2s
+}
+
+.back-link:hover{
+  border-color:var(--red);background:#e3262d14
+}
+
+.back-link span{
+  margin-left:8px;color:var(--red)
+}
+
+.form-card{
+  width:min(100%,700px);margin:auto;padding:clamp(26px,5vw,48px);
+  border:1px solid #ffffff1f;border-radius:13px;
+  background:linear-gradient(145deg,#1f1f22fa,#141417fa);
+  box-shadow:0 24px 70px #00000061
+}
+
+.form-heading{
+  margin-bottom:32px
+}
+
+.section-tag{
+  display:flex;align-items:center;gap:9px;color:var(--red);
+  font:600 10px Manrope,sans-serif;letter-spacing:1.5px
+}
+
+.section-tag i{
+  width:7px;height:7px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 12px #e3262da6
+}
+
+.section-tag span{
+  color:var(--muted)
+}
+
+.form-heading h1{
+  margin:15px 0 10px;
+  font:400 clamp(38px,6vw,55px)/1.06 Manrope,sans-serif;
+  letter-spacing:.2px;text-transform:uppercase
+}
+
+.form-heading h1 em{
+  color:var(--red);font-style:normal
+}
+
+.form-heading p{
+  max-width:510px;margin:0;
+  color:#b9b3af;font:13px/1.8 Manrope,sans-serif
+}
+
+.form-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:21px 18px
+}
+
+.field{
+  min-width:0;display:flex;flex-direction:column;gap:9px
+}
+
+.field-full{
+  grid-column:1/-1
+}
+
+.field label{
+  color:#e9e4df;font-size:12px;font-weight:600
+}
+
+.field label span,
+.required-note b{
+  color:var(--red)
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;min-height:48px;padding:13px 15px;outline:0;
+  border:1px solid #ffffff1f;border-radius:5px;
+  background:#252529;color:var(--text);
+  font:12px Manrope,sans-serif;transition:.2s
+}
+
+.field input::placeholder,
+.field textarea::placeholder{
+  color:#777276
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:var(--red);
+  background:#29282c;
+  box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input.invalid{
+  border-color:#ff555b;
+  box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input[type=date],
+.field select{
+  color-scheme:dark
+}
+
+.field select{
+  cursor:pointer
+}
+
+.field select option{
+  background:#252529;color:#fff
+}
+
+.field textarea{
+  min-height:135px;
+  resize:vertical;
+  line-height:1.7
+}
+
+.field-hint{
+  margin-top:-2px;
+  color:#858084;
+  font:10px Manrope,sans-serif
+}
+
+.form-notice{
+  display:flex;align-items:flex-start;gap:11px;
+  margin:25px 0 22px;padding:13px 14px;
+  border:1px solid #e3262d38;border-radius:5px;
+  background:#e3262d0e
+}
+
+.notice-icon{
+  flex:0 0 18px;width:18px;height:18px;
+  display:grid;place-items:center;
+  border-radius:50%;background:var(--red);
+  color:#fff;font:700 11px sans-serif
+}
+
+.form-notice p{
+  margin:0;color:#c4bdba;
+  font:10px/1.7 Manrope,sans-serif
+}
+
+.submit-button{
+  width:100%;min-height:51px;
+  display:flex;align-items:center;justify-content:center;
+  gap:14px;border:0;border-radius:5px;
+  background:var(--red);color:#fff;cursor:pointer;
+  font:600 12px Manrope,sans-serif;transition:.2s
+}
+
+.submit-button:hover{
+  background:#c91d25;
+  transform:translateY(-1px)
+}
+
+.button-arrow{
+  font-size:18px
+}
+
+.form-message{
+  min-height:18px;margin:12px 0 0;
+  color:#ff777c;font:11px/1.6 Manrope,sans-serif
+}
+
+.form-message.success{
+  color:#a6d6a8
+}
+
+.form-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;margin-top:23px;padding-top:19px;
+  border-top:1px solid var(--line)
+}
+
+.return-link{
+  color:#bdb7b3;font-size:11px
+}
+
+.return-link:hover{
+  color:#fff
+}
+
+.return-link span{
+  margin-right:6px;color:var(--red)
+}
+
+.required-note{
+  color:#858084;font:9px Manrope,sans-serif
+}
+
+.page-caption{
+  width:min(100%,700px);
+  display:flex;justify-content:space-between;gap:15px;
+  margin:18px auto 0;padding:0 5px;
+  color:#777174;font:9px Manrope,sans-serif;
+  letter-spacing:1px
+}
+
+.page-caption b{
+  margin-left:5px;color:var(--red)
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon{
+  display:inline-flex;align-items:center;gap:10px
+}
+
+.form-label,
+label{
+  align-items:center
+}
+
+.icon-text svg,
+.nav-item svg,
+.menu-item svg,
+.feature-item svg,
+.card-icon svg,
+.action-icon svg,
+.icon-text i,
+.nav-item i,
+.menu-item i,
+.feature-item i,
+.card-icon i,
+.action-icon i{
+  flex:0 0 auto;
+  display:inline-block;
+  vertical-align:middle
+}
+
+.case-card{
+  display:block;
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+  transition:.2s
+}
+
+.case-card:hover{
+  border-color:var(--red);
+  transform:translateY(-2px)
+}
+
+@media(max-width:600px){
+  body{
+    padding:22px 14px;
+    align-items:start
+  }
+
+  .page-back{
+    margin-bottom:17px
+  }
+
+  .back-link{
+    padding:9px 10px;
+    font-size:9px
+  }
+
+  .form-card{
+    padding:25px 19px
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+    gap:18px
+  }
+
+  .field-full{
+    grid-column:auto
+  }
+
+  .form-heading h1{
+    font-size:36px
+  }
+
+  .form-bottom,
+  .page-caption{
+    align-items:flex-start;
+    flex-direction:column
+  }
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\cadastrar_investigador.css =====
+
+
+* {
+    box-sizing: border-box;
+}
+
+.cadastro-investigador {
+    min-height: 100vh;
+    padding: 35px 5%;
+    background: #0c0c0d;
+    color: #f4f4f2;
+    font-family: "Manrope", sans-serif;
+}
+
+.voltar {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: #8c8c90;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color .2s;
+}
+
+.voltar:hover {
+    color: #e84545;
+}
+
+.formulario-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px;
+    border: 1px solid #2a2a2d;
+    border-left: 2px solid #e84545;
+    background: linear-gradient(135deg, #151517, #101012);
+}
+
+.identificacao {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #e84545;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.quadrado {
+    width: 9px;
+    height: 9px;
+    background: #e84545;
+}
+
+.separador {
+    color: #777;
+}
+
+.formulario-container h1 {
+    margin: 20px 0;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -2px;
+}
+
+.formulario-container h1 span {
+    color: #e84545;
+}
+
+.linha-vermelha {
+    width: 18px;
+    height: 2px;
+    margin: 25px 0 18px;
+    background: #e84545;
+}
+
+.descricao {
+    max-width: 520px;
+    margin-bottom: 38px;
+    padding-left: 16px;
+    border-left: 2px solid #e84545;
+    color: #8c8c90;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.campo {
+    margin-bottom: 25px;
+}
+
+.campo label {
+    display: block;
+    margin-bottom: 10px;
+    color: #f4f4f2;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.campo label span {
+    color: #e84545;
+}
+
+.campo input {
+    width: 100%;
+    height: 54px;
+    padding: 0 17px;
+    border: 1px solid #303034;
+    outline: none;
+    background: #111113;
+    color: #f4f4f2;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .2s;
+}
+
+.campo input:focus {
+    border-color: #e84545;
+}
+
+.campo input::placeholder {
+    color: #69696e;
+}
+
+.formulario-container button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 17px;
+    border: none;
+    background: #e84545;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.formulario-container button:hover {
+    background: #b81f26;
+    transform: translateY(-2px);
+}
+
+.mensagem {
+    margin-bottom: 20px;
+    padding: 14px;
+    border: 1px solid #444;
+    font-size: 14px;
+}
+
+.mensagem-erro {
+    color: #ff7777;
+    border-color: #8d3030;
+    background: #251314;
+}
+
+.mensagem-ok {
+    color: #80d69a;
+    border-color: #28633a;
+    background: #122218;
+}
+
+@media (max-width: 600px) {
+    .cadastro-investigador {
+        padding: 25px 15px;
+    }
+
+    .formulario-container {
+        padding: 28px 20px;
+    }
+
+    .formulario-container h1 {
+        font-size: 40px;
+    }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\cadastrar_suspeito.css =====
+
+*{box-sizing:border-box}
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;--surface:#18181a;--line:#ffffff1c;
+  --text:#f4f4f2;--muted:#8c8c90;--red:#e84545;
+}
+
+body{
+  margin:0;min-height:100vh;padding:34px 22px;
+  display:grid;place-items:center;color:var(--text);
+  background:radial-gradient(ellipse at 12% 12%,#82161d2b,transparent 34%),radial-gradient(ellipse at 90% 90%,#82161d1a,transparent 32%),var(--bg);
+  font-family:Manrope,sans-serif
+}
+
+a{color:inherit;text-decoration:none}
+.page-shell{width:100%;max-width:900px;margin:0 auto;}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;margin-bottom:22px;padding:0 4px
+}
+
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;letter-spacing:.3px}
+.brand b{color:var(--red);font-weight:400}
+
+.brand-mark{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid #ffffff38;border-radius:7px;color:var(--red);font-size:20px
+}
+
+.back-link{
+  padding:11px 15px;border:1px solid var(--line);border-radius:5px;
+  color:#ded9d5;font:600 11px Manrope,sans-serif;transition:.2s
+}
+
+.back-link:hover{border-color:var(--red);background:#e3262d14;transform:translateY(-1px)}
+.back-link span{margin-left:8px;color:var(--red)}
+
+.form-card{
+  width:min(100%,700px);margin:auto;padding:clamp(26px,5vw,48px);
+  border:1px solid #ffffff1f;border-radius:13px;
+  background:linear-gradient(145deg,#1f1f22fa,#141417fa);
+  box-shadow:0 24px 70px #00000061
+}
+
+.form-heading{margin-bottom:32px}
+
+.section-tag{
+  display:flex;align-items:center;gap:9px;color:var(--red);
+  font:600 10px Manrope,sans-serif;letter-spacing:1.5px
+}
+
+.section-tag i{
+  width:7px;height:7px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 12px #e3262da6
+}
+
+.section-tag span{color:var(--muted)}
+
+.form-heading h1{
+  margin:15px 0 10px;font:400 clamp(38px,6vw,55px)/1.06 Manrope,sans-serif;
+  letter-spacing:.2px;text-transform:uppercase
+}
+
+.form-heading h1 em{color:var(--red);font-style:normal}
+.form-heading p{max-width:510px;margin:0;color:#b9b3af;font:13px/1.8 Manrope,sans-serif}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:21px 18px}
+.field{min-width:0;display:flex;flex-direction:column;gap:9px}
+.field-full{grid-column:1/-1}
+.field label{color:#e9e4df;font-size:12px;font-weight:600}
+.field label span,.required-note b{color:var(--red)}
+
+.field input,.field select,.field textarea{
+  width:100%;min-height:48px;padding:13px 15px;outline:0;
+  border:1px solid #ffffff1f;border-radius:5px;background:#252529;
+  color:var(--text);font:12px Manrope,sans-serif;transition:.2s
+}
+
+.field input::placeholder,.field textarea::placeholder{color:#777276}
+
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--red);background:#29282c;box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input.invalid{border-color:#ff555b;box-shadow:0 0 0 3px #e3262d1f}
+.field input[type=date],.field select{color-scheme:dark}
+.field select{cursor:pointer}
+.field select option{background:#252529;color:#fff}
+.field textarea{min-height:135px;resize:vertical;line-height:1.7}
+.field-hint{margin-top:-2px;color:#858084;font:10px Manrope,sans-serif}
+.case-field{position:relative}
+
+.form-notice{
+  display:flex;align-items:flex-start;gap:11px;margin:25px 0 22px;padding:13px 14px;
+  border:1px solid #e3262d38;border-radius:5px;background:#e3262d0e
+}
+
+.notice-icon{
+  flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;
+  border-radius:50%;background:var(--red);color:#fff;font:700 11px Arial
+}
+
+.form-notice p{margin:0;color:#c4bdba;font:10px/1.7 Manrope,sans-serif}
+
+.submit-button{
+  width:100%;min-height:51px;display:flex;align-items:center;justify-content:center;
+  gap:14px;border:0;border-radius:5px;background:var(--red);color:#fff;
+  cursor:pointer;font:600 12px Manrope,sans-serif;transition:.2s
+}
+
+.submit-button:hover{
+  background:#c91d25;transform:translateY(-1px);box-shadow:0 8px 25px #e3262d2e
+}
+
+.submit-button:active{transform:translateY(0)}
+.button-arrow{font-size:18px}
+.form-message{min-height:18px;margin:12px 0 0;color:#ff777c;font:11px/1.6 Manrope,sans-serif}
+.form-message.success{color:#a6d6a8}
+
+@media(max-width:600px){
+  body{padding:22px 14px}
+  .topbar{align-items:flex-start}
+  .form-card{padding:26px 20px}
+  .form-grid{grid-template-columns:1fr}
+  .field-full{grid-column:auto}
+  .form-heading h1{font-size:38px}
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\cadastrar_testemunha.css =====
+
+*{box-sizing:border-box}
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;--surface:#18181a;--surface-soft:#202024;
+  --line:#ffffff1c;--text:#f4f4f2;--muted:#8c8c90;
+  --red:#e84545;--red-dark:#b81f26
+}
+
+body{
+  margin:0;min-height:100vh;padding:34px 22px;
+  color:var(--text);font-family:Manrope,sans-serif;
+  background:radial-gradient(ellipse at 12% 12%,#82161d2b,transparent 34%),radial-gradient(ellipse at 90% 90%,#82161d1a,transparent 32%),var(--bg)
+}
+
+a{color:inherit;text-decoration:none}
+
+.page-shell{
+  width:min(100%,900px);margin:auto
+}
+
+.page-back{
+  width:min(100%,900px);margin:0 auto 22px
+}
+
+.back-link{
+  display:inline-flex;align-items:center;
+  padding:11px 15px;border:1px solid var(--line);border-radius:5px;
+  color:#ded9d5;font:600 11px Manrope,sans-serif;transition:.2s
+}
+
+.back-link:hover{
+  border-color:var(--red);background:#e3262d14
+}
+
+.back-link span{
+  margin-left:8px;color:var(--red)
+}
+
+.form-card{
+  width:min(100%,700px);margin:auto;padding:clamp(26px,5vw,48px);
+  border:1px solid #ffffff1f;border-radius:13px;
+  background:linear-gradient(145deg,#1f1f22fa,#141417fa);
+  box-shadow:0 24px 70px #00000061
+}
+
+.form-heading{
+  margin-bottom:32px
+}
+
+.section-tag{
+  display:flex;align-items:center;gap:9px;color:var(--red);
+  font:600 10px Manrope,sans-serif;letter-spacing:1.5px
+}
+
+.section-tag i{
+  width:7px;height:7px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 12px #e3262da6
+}
+
+.section-tag span{
+  color:var(--muted)
+}
+
+.form-heading h1{
+  margin:15px 0 10px;
+  font:400 clamp(38px,6vw,55px)/1.06 Manrope,sans-serif;
+  letter-spacing:.2px;text-transform:uppercase
+}
+
+.form-heading h1 em{
+  color:var(--red);font-style:normal
+}
+
+.form-heading p{
+  max-width:510px;margin:0;
+  color:#b9b3af;font:13px/1.8 Manrope,sans-serif
+}
+
+.form-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:21px 18px
+}
+
+.field{
+  min-width:0;display:flex;flex-direction:column;gap:9px
+}
+
+.field-full{
+  grid-column:1/-1
+}
+
+.field label{
+  color:#e9e4df;font-size:12px;font-weight:600
+}
+
+.field label span,
+.required-note b{
+  color:var(--red)
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;min-height:48px;padding:13px 15px;outline:0;
+  border:1px solid #ffffff1f;border-radius:5px;
+  background:#252529;color:var(--text);
+  font:12px Manrope,sans-serif;transition:.2s
+}
+
+.field input::placeholder,
+.field textarea::placeholder{
+  color:#777276
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:var(--red);
+  background:#29282c;
+  box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input.invalid{
+  border-color:#ff555b;
+  box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input[type=date],
+.field select{
+  color-scheme:dark
+}
+
+.field select{
+  cursor:pointer
+}
+
+.field select option{
+  background:#252529;color:#fff
+}
+
+.field textarea{
+  min-height:135px;
+  resize:vertical;
+  line-height:1.7
+}
+
+.field-hint{
+  margin-top:-2px;
+  color:#858084;
+  font:10px Manrope,sans-serif
+}
+
+.form-notice{
+  display:flex;align-items:flex-start;gap:11px;
+  margin:25px 0 22px;padding:13px 14px;
+  border:1px solid #e3262d38;border-radius:5px;
+  background:#e3262d0e
+}
+
+.notice-icon{
+  flex:0 0 18px;width:18px;height:18px;
+  display:grid;place-items:center;
+  border-radius:50%;background:var(--red);
+  color:#fff;font:700 11px sans-serif
+}
+
+.form-notice p{
+  margin:0;color:#c4bdba;
+  font:10px/1.7 Manrope,sans-serif
+}
+
+.submit-button{
+  width:100%;min-height:51px;
+  display:flex;align-items:center;justify-content:center;
+  gap:14px;border:0;border-radius:5px;
+  background:var(--red);color:#fff;cursor:pointer;
+  font:600 12px Manrope,sans-serif;transition:.2s
+}
+
+.submit-button:hover{
+  background:#c91d25;
+  transform:translateY(-1px)
+}
+
+.button-arrow{
+  font-size:18px
+}
+
+.form-message{
+  min-height:18px;margin:12px 0 0;
+  color:#ff777c;font:11px/1.6 Manrope,sans-serif
+}
+
+.form-message.success{
+  color:#a6d6a8
+}
+
+.form-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;margin-top:23px;padding-top:19px;
+  border-top:1px solid var(--line)
+}
+
+.return-link{
+  color:#bdb7b3;font-size:11px
+}
+
+.return-link:hover{
+  color:#fff
+}
+
+.return-link span{
+  margin-right:6px;color:var(--red)
+}
+
+.required-note{
+  color:#858084;font:9px Manrope,sans-serif
+}
+
+.page-caption{
+  width:min(100%,700px);
+  display:flex;justify-content:space-between;gap:15px;
+  margin:18px auto 0;padding:0 5px;
+  color:#777174;font:9px Manrope,sans-serif;
+  letter-spacing:1px
+}
+
+.page-caption b{
+  margin-left:5px;color:var(--red)
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon{
+  display:inline-flex;align-items:center;gap:10px
+}
+
+.form-label,
+label{
+  align-items:center
+}
+
+.icon-text svg,
+.nav-item svg,
+.menu-item svg,
+.feature-item svg,
+.card-icon svg,
+.action-icon svg,
+.icon-text i,
+.nav-item i,
+.menu-item i,
+.feature-item i,
+.card-icon i,
+.action-icon i{
+  flex:0 0 auto;
+  display:inline-block;
+  vertical-align:middle
+}
+
+.case-card{
+  display:block;
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+  transition:.2s
+}
+
+.case-card:hover{
+  border-color:var(--red);
+  transform:translateY(-2px)
+}
+
+@media(max-width:600px){
+  body{
+    padding:22px 14px;
+    align-items:start
+  }
+
+  .page-back{
+    margin-bottom:17px
+  }
+
+  .back-link{
+    padding:9px 10px;
+    font-size:9px
+  }
+
+  .form-card{
+    padding:25px 19px
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+    gap:18px
+  }
+
+  .field-full{
+    grid-column:auto
+  }
+
+  .form-heading h1{
+    font-size:36px
+  }
+
+  .form-bottom,
+  .page-caption{
+    align-items:flex-start;
+    flex-direction:column
+  }
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\cadastro.css =====
+
+:root {
+    color-scheme: dark;
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    background: #0c0c0d;
+    color: #f4f4f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(184, 31, 38, .2), transparent 55%),
+        #0c0c0d;
+}
+
+.cadastro-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 32px 20px;
+}
+
+.cadastro-box {
+    width: min(100%, 440px);
+    padding: clamp(30px, 7vw, 52px);
+    border: 1px solid #303034;
+    border-radius: 12px;
+    background: rgba(20, 20, 22, .96);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+}
+
+.cadastro-eyebrow {
+    margin: 0 0 14px;
+    color: #e84545;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.cadastro-box h1 {
+    margin: 0;
+    color: #f4f4f2;
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.cadastro-description {
+    margin: 12px 0 30px;
+    color: #a4a4a8;
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.cadastro-form {
+    display: grid;
+    gap: 12px;
+}
+
+.cadastro-form label {
+    margin-top: 6px;
+    color: #e2e2e3;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.cadastro-form input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #3a3a3e;
+    border-radius: 6px;
+    outline: none;
+    background: #0e0e10;
+    color: #f4f4f2;
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.cadastro-form input::placeholder {
+    color: #77777c;
+}
+
+.cadastro-form input:focus {
+    border-color: #e84545;
+    box-shadow: 0 0 0 3px rgba(232, 69, 69, .16);
+}
+
+.cadastro-form button[type="submit"] {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 16px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #e84545, #b81f26);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: .04em;
+    box-shadow: 0 8px 20px rgba(184, 31, 38, .25);
+    transition: background .2s, box-shadow .2s, transform .2s;
+}
+
+.cadastro-form button[type="submit"]:hover {
+    background: linear-gradient(135deg, #f05a5a, #c92f37);
+    box-shadow: 0 10px 24px rgba(184, 31, 38, .38);
+    transform: translateY(-1px);
+}
+
+.cadastro-form button[type="submit"]:active {
+    box-shadow: 0 4px 12px rgba(184, 31, 38, .25);
+    transform: translateY(1px);
+}
+
+.cadastro-form button[type="submit"]:focus-visible,
+.cadastro-footer a:focus-visible {
+    outline: 2px solid #f4f4f2;
+    outline-offset: 3px;
+}
+
+.cadastro-form button[type="submit"]:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+    box-shadow: none;
+}
+
+.flash {
+    margin: 0 0 20px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.flash.erro {
+    border-color: #713238;
+    background: #351416;
+    color: #ffb4b4;
+}
+
+.flash.ok {
+    border-color: #286341;
+    background: #142d20;
+    color: #a8f0c4;
+}
+
+.cadastro-footer {
+    margin: 24px 0 0;
+    color: #a4a4a8;
+    font-size: .88rem;
+    text-align: center;
+}
+
+.cadastro-footer a {
+    color: #ff666b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cadastro-footer a:hover {
+    color: #ff8589;
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\capa.css =====
+
+
+.capa {
+  --c-bg: #0c0c0d;
+  --c-ink: #f4f4f2;
+  --c-muted: #8c8c90;
+  --c-red: #e84545;
+  --c-red2: #b81f26;
+  --c-line: #2a2a2d;
+  --w: clamp(250px, 22vw, 330px);
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 48px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  color: var(--c-ink);
+  font: 400 15px/1.5 "Manrope", sans-serif;
+  background: radial-gradient(120% 90% at 30% 100%, #17171a 0%, var(--c-bg) 60%);
+}
+
+.capa a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.capa a:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 4px;
+}
+
+.capa-slab {
+  position: absolute;
+  left: 58%;
+  top: 0;
+  width: clamp(100px, 10.5vw, 150px);
+  height: 62%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #f05555 0%, var(--c-red2) 100%);
+  animation: capa-rise 1s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes capa-rise {
+  from { height: 0; }
+  to { height: 62%; }
+}
+
+.capa-icon {
+  position: absolute;
+  z-index: 2;
+  left: calc(58% - var(--w) * .672);
+  top: calc(33% - var(--w) * .327);
+  width: var(--w);
+}
+
+.capa-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.capa-tint,
+.capa-glass {
+  position: absolute;
+  left: 40.7%;
+  top: 4.5%;
+  width: 53.1%;
+  height: 38.8%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.capa-tint {
+  background: #e8323c;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  animation: capa-fade .8s .6s forwards;
+}
+
+@keyframes capa-fade {
+  to { opacity: 1; }
+}
+
+.capa-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 14px 2px rgba(255, 255, 255, .8);
+  opacity: 0;
+  animation: capa-sweep 1.8s 1s ease-in-out 1 both;
+}
+
+@keyframes capa-sweep {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.capa-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.capa-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.capa-logo i {
+  width: 10px;
+  height: 10px;
+  background: var(--c-red);
+  display: block;
+}
+
+.capa-hot {
+  position: absolute;
+  left: 27%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.capa-hot b {
+  color: var(--c-ink);
+  font-weight: 700;
+  font-size: 15px;
+  margin-left: 6px;
+}
+
+.capa-auth {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.capa-auth form {
+  margin: 0;
+}
+
+.capa-welcome {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capa .capa-auth-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 20px 0 25px;
+  border: 1px solid var(--c-red);
+  background:
+    linear-gradient(135deg, rgba(232, 69, 69, .08) 25%, transparent 25%) 0 0 / 8px 8px,
+    #111113;
+  color: var(--c-ink);
+  cursor: pointer;
+  font: 600 12px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--c-red2);
+  transition: background-color .2s, border-color .2s, box-shadow .2s, transform .2s;
+}
+
+.capa .capa-auth-button::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--c-red);
+  content: "";
+}
+
+.capa .capa-auth-button:hover {
+  border-color: var(--c-red2);
+  background-color: #241012;
+  box-shadow: 2px 2px 0 var(--c-red2);
+  transform: translate(2px, 2px);
+}
+
+.capa .capa-auth-button:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+.capa-mid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.capa-side {
+  display: none;
+}
+
+.capa-mid > div:not(.capa-side) {
+  margin-left: -35px;
+}
+
+.capa-title {
+  margin: 0 0 36px;
+  max-width: 8em;
+  font-weight: 500;
+  font-size: clamp(48px, 5.6vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  text-transform: none;
+  color: var(--c-ink);
+}
+
+.capa-note {
+  max-width: 42ch;
+  margin: 0 0 40px;
+  padding-left: 18px;
+  border-left: 2px solid var(--c-red);
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.capa-note b {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.capa-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.capa-more span {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #55555a;
+  border-radius: 50%;
+  transition: background .2s, border-color .2s;
+}
+
+.capa-more:hover span {
+  background: var(--c-red);
+  border-color: var(--c-red);
+}
+
+.capa-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 28px;
+  width: 100%;
+  display: grid;
+  gap: 30px;
+  justify-self: end;
+  text-align: right;
+  border-left: 1px solid var(--c-line);
+}
+
+.capa-menu a {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--c-muted);
+  transition: color .2s;
+}
+
+.capa-menu a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #55555a;
+}
+
+.capa-menu a:hover,
+.capa-menu a[aria-current] {
+  color: var(--c-ink);
+}
+
+.capa-menu a:hover::after,
+.capa-menu a[aria-current]::after {
+  background: var(--c-red);
+}
+
+.capa-bot {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.capa-next {
+  text-align: center;
+  color: var(--c-ink);
+}
+
+.capa-next svg {
+  display: block;
+  margin: 4px auto 0;
+}
+
+.capa-link {
+  justify-self: end;
+}
+
+.capa-link:hover {
+  color: var(--c-ink);
+}
+
+@media (max-width: 1200px) {
+  .capa-mid {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 25px;
+  }
+
+  .capa-mid > div:not(.capa-side) {
+    margin-left: 0;
+  }
+
+  .capa-menu {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .capa {
+    padding: 22px 22px 26px;
+  }
+
+  .capa-mid {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding: 28px 0 230px;
+    gap: 25px;
+  }
+
+  .capa-mid > div:not(.capa-side) {
+    margin-left: 0;
+  }
+
+  .capa-title {
+    font-size: clamp(42px, 8vw, 60px);
+  }
+
+  .capa-note {
+    max-width: 38ch;
+    font-size: 14px;
+  }
+
+  .capa-menu {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .capa-menu a {
+    justify-content: flex-start;
+    font-size: 14px;
+  }
+
+  .capa-menu a::after {
+    display: none;
+  }
+
+  .capa-menu a[aria-current] {
+    color: var(--c-red);
+  }
+
+  .capa-slab {
+    left: 50%;
+    width: 80px;
+    height: 66%;
+  }
+
+  @keyframes capa-rise {
+    from { height: 0; }
+    to { height: 66%; }
+  }
+
+  .capa-icon {
+    --w: min(40vw, 170px);
+    top: auto;
+    bottom: 70px;
+    left: calc(50% - var(--w) * .672);
+  }
+
+  .capa-hot {
+    display: none;
+  }
+
+  .capa-bot {
+    grid-template-columns: 1fr auto;
+  }
+
+  .capa-next {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .capa-title {
+    font-size: 42px;
+  }
+
+  .capa-menu {
+    gap: 12px 16px;
+  }
+
+  .capa-menu a {
+    font-size: 13px;
+  }
+
+  .capa-logo {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capa-slab,
+  .capa-sweep {
+    animation: none;
+  }
+
+  .capa-sweep {
+    display: none;
+  }
+
+  .capa-tint {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+html,
+body {
+  font-family: "Manrope", sans-serif;
+}
+
+body {
+  background-color: #0c0c0d;
+  color: #f4f4f2;
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon,
+.form-label,
+label {
+  align-items: center;
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.nav-item svg,
+.menu-item svg,
+.feature-item svg,
+.card-icon svg,
+.action-icon svg,
+.icon-text svg,
+.nav-item i,
+.menu-item i,
+.feature-item i,
+.card-icon i,
+.action-icon i,
+.icon-text i {
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+.sobre {
+  position: relative;
+  padding: 110px 8%;
+  background: #0c0c0d;
+  color: #f4f4f2;
+  font-family: "Manrope", sans-serif;
+  border-top: 1px solid #2a2a2d;
+}
+
+.sobre-title {
+  max-width: 750px;
+  margin: 0 0 65px;
+  font-size: clamp(32px, 4.5vw, 58px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -1.8px;
+  color: #f4f4f2;
+}
+
+.sobre-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.sobre-item {
+  padding: 35px 30px;
+  min-height: 290px;
+  background: #141416;
+  border: 1px solid #29292d;
+  border-radius: 5px;
+  transition: .3s ease;
+}
+
+.sobre-item:hover {
+  transform: translateY(-7px);
+  border-color: #e84545;
+  background: #19191c;
+}
+
+.sobre-num {
+  display: block;
+  margin-bottom: 35px;
+  color: #e84545;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+}
+
+.sobre-item h3 {
+  margin: 0 0 18px;
+  color: #f4f4f2;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.sobre-item p {
+  margin: 0 0 25px;
+  color: #99999e;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.sobre-link {
+  display: inline-block;
+  color: #e84545;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.sobre-link:hover {
+  color: #ff7777;
+  transform: translateX(5px);
+}
+
+.diferenciais {
+  padding: 100px 8%;
+  background: #111113;
+  color: #f4f4f2;
+  font-family: "Manrope", sans-serif;
+  border-top: 1px solid #29292d;
+}
+
+.diferenciais-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.diferenciais-title {
+  margin: 0 0 15px;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+}
+
+.diferenciais-support {
+  margin: 0 0 55px;
+  color: #99999e;
+  font-size: 15px;
+}
+
+.diferenciais-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.diferenciais-card {
+  min-height: 230px;
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 35px;
+  background: #19191c;
+  border: 1px solid #2a2a2d;
+  border-radius: 5px;
+  transition: .3s ease;
+}
+
+.diferenciais-card:hover {
+  transform: translateY(-6px);
+  border-color: #e84545;
+}
+
+.diferenciais-card svg {
+  width: 52px;
+  height: 52px;
+  color: #e84545;
+  stroke: currentColor;
+}
+
+.diferenciais-card h3 {
+  margin: 0;
+  max-width: 280px;
+  color: #f4f4f2;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .sobre,
+  .diferenciais {
+    padding: 75px 5%;
+  }
+
+  .sobre-grid,
+  .diferenciais-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sobre-title {
+    margin-bottom: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sobre,
+  .diferenciais {
+    padding: 60px 22px;
+  }
+
+  .sobre-grid,
+  .diferenciais-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .sobre-item {
+    min-height: auto;
+    padding: 28px 24px;
+  }
+
+  .sobre-num {
+    margin-bottom: 22px;
+  }
+
+  .sobre-item h3 {
+    font-size: 22px;
+  }
+
+  .diferenciais-card {
+    min-height: 190px;
+    padding: 28px 24px;
+  }
+
+  .diferenciais-title {
+    font-size: 34px;
+  }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\casos.css =====
+
+*{box-sizing:border-box}
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;
+  --surface:#18181a;
+  --surface-soft:#202024;
+  --line:rgba(255,255,255,.11);
+  --text:#f4f4f2;
+  --muted:#8c8c90;
+  --red:#e84545;
+  --red-dark:#b81f26;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:34px 22px;
+  display:grid;
+  place-items:center;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(130,22,29,.17),transparent 34%),
+    radial-gradient(ellipse at 90% 90%,rgba(130,22,29,.10),transparent 32%),
+    var(--bg);
+  font-family:"Manrope",sans-serif;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+.page-shell{
+  width:min(100%,900px);
+  margin:auto;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:22px;
+  padding:0 4px;
+}
+
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  color:var(--text);
+  font-size:19px;
+  letter-spacing:.3px;
+}
+
+.brand b{
+  color:var(--red);
+  font-weight:400;
+}
+
+.brand-mark{
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:7px;
+  color:var(--red);
+  font-size:20px;
+}
+
+.back-link{
+  padding:11px 15px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  color:#ded9d5;
+  font:600 11px "Manrope",sans-serif;
+  transition:border-color .2s,background .2s,transform .2s;
+}
+
+.back-link:hover{
+  border-color:var(--red);
+  background:rgba(227,38,45,.08);
+  transform:translateY(-1px);
+}
+
+.back-link span{
+  margin-left:8px;
+  color:var(--red);
+}
+
+.form-card{
+  width:min(100%,700px);
+  margin:auto;
+  padding:clamp(26px,5vw,48px);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(31,31,34,.98),rgba(20,20,23,.98));
+  box-shadow:0 24px 70px rgba(0,0,0,.38);
+}
+
+.form-heading{
+  margin-bottom:32px;
+}
+
+.section-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:var(--red);
+  font:600 10px "Manrope",sans-serif;
+  letter-spacing:1.5px;
+}
+
+.section-tag i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 12px rgba(227,38,45,.65);
+}
+
+.section-tag span{
+  color:var(--muted);
+}
+
+.form-heading h1{
+  margin:15px 0 10px;
+  font:400 clamp(38px,6vw,55px)/1.06 "Manrope",sans-serif;
+  letter-spacing:.2px;
+  text-transform:uppercase;
+}
+
+.form-heading h1 em{
+  color:var(--red);
+  font-style:normal;
+}
+
+.form-heading p{
+  max-width:510px;
+  margin:0;
+  color:#b9b3af;
+  font:13px/1.8 "Manrope",sans-serif;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:21px 18px;
+}
+
+.field{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+
+.field-full{
+  grid-column:1/-1;
+}
+
+.field label{
+  color:#e9e4df;
+  font-size:12px;
+  font-weight:600;
+}
+
+.field label span,
+.required-note b{
+  color:var(--red);
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;
+  min-height:48px;
+  padding:13px 15px;
+  outline:none;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:5px;
+  background:#252529;
+  color:var(--text);
+  font:12px "Manrope",sans-serif;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+
+.field input::placeholder,
+.field textarea::placeholder{
+  color:#777276;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:var(--red);
+  background:#29282c;
+  box-shadow:0 0 0 3px rgba(227,38,45,.12);
+}
+
+.field input.invalid{
+  border-color:#ff555b;
+  box-shadow:0 0 0 3px rgba(227,38,45,.12);
+}
+
+.field input[type="date"],
+.field select{
+  color-scheme:dark;
+}
+
+.field select{
+  cursor:pointer;
+}
+
+.field select option{
+  background:#252529;
+  color:white;
+}
+
+.field textarea{
+  min-height:135px;
+  resize:vertical;
+  line-height:1.7;
+}
+
+.field-hint{
+  margin-top:-2px;
+  color:#858084;
+  font:10px "Manrope",sans-serif;
+}
+
+.case-field{
+  position:relative;
+}
+
+.form-notice{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin:25px 0 22px;
+  padding:13px 14px;
+  border:1px solid rgba(227,38,45,.22);
+  border-radius:5px;
+  background:rgba(227,38,45,.055);
+}
+
+.notice-icon{
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--red);
+  color:white;
+  font:700 11px Arial,sans-serif;
+}
+
+.form-notice p{
+  margin:0;
+  color:#c4bdba;
+  font:10px/1.7 "Manrope",sans-serif;
+}
+
+.submit-button{
+  width:100%;
+  min-height:51px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  border:0;
+  border-radius:5px;
+  background:var(--red);
+  color:white;
+  cursor:pointer;
+  font:600 12px "Manrope",sans-serif;
+  transition:background .2s,transform .2s,box-shadow .2s;
+}
+
+.submit-button:hover{
+  background:#c91d25;
+  transform:translateY(-1px);
+  box-shadow:0 8px 25px rgba(227,38,45,.18);
+}
+
+.submit-button:active{
+  transform:translateY(0);
+}
+
+.button-arrow{
+  font-size:18px;
+}
+
+.form-message{
+  min-height:18px;
+  margin:12px 0 0;
+  color:#ff777c;
+  font:11px/1.6 "Manrope",sans-serif;
+}
+
+.form-message.success{
+  color:#a6d6a8;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #df5151;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+@media(max-width:600px){
+  body{padding:22px 14px}
+  .topbar{align-items:flex-start}
+  .form-card{padding:26px 20px}
+  .form-grid{grid-template-columns:1fr}
+  .field-full{grid-column:auto}
+  .form-heading h1{font-size:38px}
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\datatable.css =====
+
+.tabela-dados {
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px 16px 6px;
+  border: 1px solid #2a2a2e;
+  border-radius: 10px;
+  background: #141416;
+  overflow-x: auto;
+}
+
+.tabela-dados table.js-datatable {
+  width: 100% !important;
+  min-width: 640px;
+  border-collapse: collapse;
+  background: transparent;
+  color: #f4f4f2;
+  font-size: 14px;
+}
+
+.tabela-dados table.js-datatable thead th {
+  padding: 15px;
+  border-bottom: 1px solid #e8454566;
+  background: #202023;
+  color: #e84545;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabela-dados table.js-datatable tbody td {
+  padding: 15px;
+  border-bottom: 1px solid #2a2a2e;
+  background: transparent;
+  color: #d1d1d3;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela-dados table.js-datatable tbody tr { transition: background .2s; }
+.tabela-dados table.js-datatable tbody tr:hover td { background: #222225; }
+.tabela-dados table.js-datatable tbody td a { color: #fff; font-weight: 600; }
+.tabela-dados table.js-datatable tbody td a:hover { color: #e84545; }
+
+.tabela-dados .dt-type-numeric,
+.tabela-dados .dt-type-date { text-align: left !important; }
+.tabela-dados th.dt-type-numeric div.dt-column-header,
+.tabela-dados th.dt-type-date div.dt-column-header { flex-direction: row; }
+
+.tabela-dados .col-desc {
+  display: -webkit-box;
+  max-width: 440px;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.dt-container { color: #8c8c90; font-size: 13px; }
+.dt-container .dt-layout-row { margin: 0 0 12px; }
+.dt-container .dt-layout-row:last-child { margin: 12px 0 8px; }
+
+.dt-container .dt-search label,
+.dt-container .dt-length label { color: #8c8c90; font-weight: 600; }
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+  padding: 9px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 5px;
+  background-color: #252529;
+  color: #f4f4f2;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  outline: none;
+  color-scheme: dark;
+}
+
+.dt-container .dt-search input { min-width: 240px; margin-left: 8px; }
+.dt-container .dt-length select { margin-right: 8px; }
+.dt-container .dt-search input::placeholder { color: #777276; }
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+  border-color: #e84545;
+  box-shadow: 0 0 0 3px #e3262d1f;
+}
+
+.dt-container .dt-paging button.dt-paging-button {
+  min-width: 36px;
+  margin: 0 2px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #d1d1d3 !important;
+  font: 600 13px "Manrope", sans-serif;
+  transform: none;
+  box-shadow: none;
+}
+
+.dt-container .dt-paging button.dt-paging-button:hover:not(.disabled) {
+  border-color: #e84545;
+  background: #e3262d14 !important;
+  color: #fff !important;
+  transform: none;
+}
+
+.dt-container .dt-paging button.dt-paging-button.current,
+.dt-container .dt-paging button.dt-paging-button.current:hover {
+  border-color: #e84545;
+  background: #e84545 !important;
+  color: #fff !important;
+}
+
+.dt-container .dt-paging button.dt-paging-button.disabled { opacity: .35; cursor: default; }
+
+table.js-datatable thead > tr > th.dt-orderable-asc:hover,
+table.js-datatable thead > tr > th.dt-orderable-desc:hover { outline: none; background: #2a2a2e; }
+
+@media (max-width: 700px) {
+  .dt-container .dt-search input { min-width: 0; width: 100%; margin: 6px 0 0; }
+  .dt-container .dt-search label { display: block; }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\datatable.js =====
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof DataTable === "undefined") return;
+
+  document.querySelectorAll("table.js-datatable").forEach(function (tabela) {
+    new DataTable(tabela, {
+      order: [],
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      columnDefs: [{ targets: "no-sort", orderable: false, searchable: false }],
+      language: {
+        search: "Pesquisar:",
+        searchPlaceholder: "Digite para filtrarâ€¦",
+        lengthMenu: "Mostrar _MENU_ registros",
+        info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+        infoEmpty: "Nenhum registro para mostrar",
+        infoFiltered: "(filtrado de _MAX_ no total)",
+        zeroRecords: "Nenhum registro encontrado para essa pesquisa",
+        emptyTable: "Nenhum registro disponÃ­vel",
+        paginate: { first: "Â«", previous: "â€¹", next: "â€º", last: "Â»" }
+      }
+    });
+  });
+});
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\exportar-pdf.css =====
+
+:root {
+  --pdf-red: #e84545;
+  --pdf-red-dark: #b81f26;
+  --pdf-ink: #f4f4f2;
+  --pdf-line: #2a2a2d;
+}
+
+body .btn-export-pdf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid var(--pdf-red);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pdf-ink);
+  font: 600 12.5px/1 "Manrope", sans-serif;
+  letter-spacing: .04em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+body .btn-export-pdf::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--pdf-icone) center / contain no-repeat;
+  mask: var(--pdf-icone) center / contain no-repeat;
+  --pdf-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 20h16'/%3E%3C/svg%3E");
+}
+
+body a.btn-export-pdf.btn-export-pdf {
+  color: var(--pdf-ink);
+}
+
+body a.btn-export-pdf.btn-export-pdf:hover {
+  color: #fff;
+}
+
+body .btn-export-pdf:hover {
+  background: var(--pdf-red);
+  border-color: var(--pdf-red);
+  color: #fff;
+  transform: none;
+}
+
+body .btn-export-pdf:focus-visible {
+  outline: 2px solid var(--pdf-red);
+  outline-offset: 3px;
+}
+
+body .btn-export-pdf--sm {
+  padding: 8px 14px;
+  font-size: 11.5px;
+}
+
+body .btn-export-pdf--sm::before {
+  width: 13px;
+  height: 13px;
+}
+
+body .btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 13px 22px;
+  border: 1px solid var(--pdf-red);
+  border-radius: 0;
+  background: var(--pdf-red);
+  color: #fff;
+  font: 600 12.5px/1 "Manrope", sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+
+body .btn-solid:hover {
+  background: var(--pdf-red-dark);
+  border-color: var(--pdf-red-dark);
+  transform: none;
+}
+
+.pdf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 28px;
+  grid-column: 1 / -1;
+}
+
+.secao-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 35px 0 18px;
+}
+
+.secao-cab .secao-titulo {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .pdf-bar {
+    flex-direction: column;
+  }
+
+  .pdf-bar .btn-export-pdf {
+    width: 100%;
+  }
+
+  .secao-cab .btn-export-pdf {
+    width: 100%;
+  }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\investigadores.css =====
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 2.8%;
+    background: #0c0c0d;
+    color: #f4f4f2;
+    font-family: "Manrope", sans-serif;
+}
+
+h1 {
+    margin: 0 0 30px;
+    font-size: clamp(32px, 4vw, 64px);
+    font-weight: 500;
+    letter-spacing: -2px;
+    color: #f4f4f2;
+}
+
+h1 span {
+    color: #e84545;
+}
+
+h1::after {
+    content: "";
+    display: block;
+    width: 35px;
+    height: 3px;
+    margin-top: 20px;
+    background: #e84545;
+}
+
+.container {
+    width: 100%;
+}
+
+.inv-grid,
+.inv-perfil,
+.inv-secao {
+    --inv-faixa: #ff7777;
+}
+
+.inv-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin: 0 0 8px;
+}
+
+.inv-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: rgba(255, 255, 255, .025);
+    border: 1px solid #2a2a2d;
+    border-top: 2px solid var(--inv-faixa, #d35858);
+    transition: background .2s, border-color .2s;
+}
+
+.inv-card:hover {
+    background: rgba(255, 255, 255, .045);
+    border-color: #3a3a3e;
+    border-top-color: var(--inv-faixa, #d35858);
+}
+
+.inv-card__topo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 22px 18px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.inv-nome {
+    margin: 0;
+    color: #f4f4f2;
+    font: 600 18px/1.25 "Manrope", sans-serif;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+}
+
+.inv-cargo {
+    display: block;
+    margin-top: 3px;
+    color: #8c8c90;
+    font-size: 13px;
+}
+
+.inv-dados {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0 22px 18px;
+}
+
+.inv-dados div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #2a2a2d;
+    font-size: 13px;
+}
+
+.inv-dados dt {
+    flex: none;
+    color: #8c8c90;
+}
+
+.inv-dados dd {
+    margin: 0;
+    color: #f4f4f2;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.inv-card__rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 12px 22px;
+    border-top: 1px solid #2a2a2d;
+    background: rgba(255, 255, 255, .015);
+}
+
+.inv-link {
+    color: #f4f4f2;
+    font: 600 12.5px "Manrope", sans-serif;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.inv-link:hover {
+    color: var(--inv-faixa, #d35858);
+}
+
+.inv-perfil {
+    grid-column: 1 / -1;
+    margin: 0 0 8px;
+}
+
+.inv-perfil .inv-card__topo {
+    padding: 28px 26px 22px;
+}
+
+.inv-perfil .inv-perfil .inv-nome {
+    font-size: 26px;
+}
+
+.inv-perfil .inv-dados {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 28px;
+    padding: 0 26px 22px;
+}
+
+.inv-total {
+    margin-left: auto;
+    text-align: right;
+    color: #8c8c90;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.inv-total b {
+    display: block;
+    color: #f4f4f2;
+    font: 500 28px/1.1 "Manrope", sans-serif;
+}
+
+.inv-secao {
+    grid-column: 1 / -1;
+    margin: 28px 0 14px;
+    color: #f4f4f2;
+    font: 600 20px "Manrope", sans-serif;
+}
+
+.inv-secao span {
+    color: var(--inv-faixa, #d35858);
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #df5151;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    background: #b81f26;
+    transform: translateY(-2px);
+}
+
+.back-btn span {
+    margin-left: 8px;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 25px 15px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .inv-card__topo,
+    .inv-perfil .inv-card__topo {
+        padding: 18px;
+    }
+
+    .inv-dados,
+    .inv-perfil .inv-dados {
+        padding: 0 18px 16px;
+    }
+
+    .inv-card__rodape {
+        padding: 12px 18px;
+    }
+
+    .inv-total {
+        display: none;
+    }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\login.css =====
+
+:root {
+    color-scheme: dark;
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    background: #0c0c0d;
+    color: #f4f4f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(184, 31, 38, .2), transparent 55%),
+        #0c0c0d;
+}
+
+.login-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 32px 20px;
+}
+
+.login-box {
+    width: min(100%, 440px);
+    padding: clamp(30px, 7vw, 52px);
+    border: 1px solid #303034;
+    border-radius: 12px;
+    background: rgba(20, 20, 22, .96);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+}
+
+.login-eyebrow {
+    margin: 0 0 14px;
+    color: #e84545;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.login-box h1 {
+    margin: 0;
+    color: #f4f4f2;
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.login-description {
+    margin: 12px 0 30px;
+    color: #a4a4a8;
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.login-box form {
+    display: grid;
+    gap: 12px;
+}
+
+.login-box label {
+    margin-top: 6px;
+    color: #e2e2e3;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.login-box input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #3a3a3e;
+    border-radius: 6px;
+    outline: none;
+    background: #0e0e10;
+    color: #f4f4f2;
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.login-box input::placeholder {
+    color: #77777c;
+}
+
+.login-box input:focus {
+    border-color: #e84545;
+    box-shadow: 0 0 0 3px rgba(232, 69, 69, .16);
+}
+
+.login-box button[type="submit"] {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 16px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #e84545, #b81f26);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: .04em;
+    box-shadow: 0 8px 20px rgba(184, 31, 38, .25);
+    transition: background .2s, box-shadow .2s, transform .2s;
+}
+
+.login-box button[type="submit"]:hover {
+    background: linear-gradient(135deg, #f05a5a, #c92f37);
+    box-shadow: 0 10px 24px rgba(184, 31, 38, .38);
+    transform: translateY(-1px);
+}
+
+.login-box button[type="submit"]:active {
+    box-shadow: 0 4px 12px rgba(184, 31, 38, .25);
+    transform: translateY(1px);
+}
+
+.login-box button[type="submit"]:focus-visible,
+.login-footer a:focus-visible {
+    outline: 2px solid #f4f4f2;
+    outline-offset: 3px;
+}
+
+.login-box button[type="submit"]:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+    box-shadow: none;
+}
+
+.flash {
+    margin: 0 0 20px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.flash.erro {
+    border-color: #713238;
+    background: #351416;
+    color: #ffb4b4;
+}
+
+.flash.ok {
+    border-color: #286341;
+    background: #142d20;
+    color: #a8f0c4;
+}
+
+.login-footer {
+    margin: 24px 0 0;
+    color: #a4a4a8;
+    font-size: .88rem;
+    text-align: center;
+}
+
+.login-footer a {
+    color: #ff666b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-footer a:hover {
+    color: #ff8589;
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\registrar_caso.css =====
+
+*{box-sizing:border-box}
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;--surface:#18181a;--surface-soft:#202024;
+  --line:#ffffff1c;--text:#f4f4f2;--muted:#8c8c90;
+  --red:#e84545;--red-dark:#b81f26
+}
+
+body{
+  margin:0;min-height:100vh;padding:34px 22px;display:grid;place-items:center;
+  color:var(--text);font-family:Manrope,sans-serif;
+  background:radial-gradient(ellipse at 12% 12%,#82161d2b,transparent 34%),radial-gradient(ellipse at 90% 90%,#82161d1a,transparent 32%),var(--bg)
+}
+
+a{color:inherit;text-decoration:none}
+.page-shell{width:min(100%,900px);margin:auto}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;margin-bottom:22px;padding:0 4px
+}
+
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;letter-spacing:.3px}
+.brand b{color:var(--red);font-weight:400}
+
+.brand-mark{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid #ffffff38;border-radius:7px;color:var(--red);font-size:20px
+}
+
+.back-link{
+  padding:11px 15px;border:1px solid var(--line);border-radius:5px;
+  color:#ded9d5;font:600 11px Manrope,sans-serif;transition:.2s
+}
+
+.back-link:hover{border-color:var(--red);background:#e3262d14}
+.back-link span{margin-left:8px;color:var(--red)}
+
+.form-card{
+  width:min(100%,700px);margin:auto;padding:clamp(26px,5vw,48px);
+  border:1px solid #ffffff1f;border-radius:13px;
+  background:linear-gradient(145deg,#1f1f22fa,#141417fa);
+  box-shadow:0 24px 70px #00000061
+}
+
+.form-heading{margin-bottom:32px}
+
+.section-tag{
+  display:flex;align-items:center;gap:9px;color:var(--red);
+  font:600 10px Manrope,sans-serif;letter-spacing:1.5px
+}
+
+.section-tag i{
+  width:7px;height:7px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 12px #e3262da6
+}
+
+.section-tag span{color:var(--muted)}
+
+.form-heading h1{
+  margin:15px 0 10px;font:400 clamp(38px,6vw,55px)/1.06 Manrope,sans-serif;
+  letter-spacing:.2px;text-transform:uppercase
+}
+
+.form-heading h1 em{color:var(--red);font-style:normal}
+.form-heading p{max-width:510px;margin:0;color:#b9b3af;font:13px/1.8 Manrope,sans-serif}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:21px 18px}
+.field{min-width:0;display:flex;flex-direction:column;gap:9px}
+.field-full{grid-column:1/-1}
+.field label{color:#e9e4df;font-size:12px;font-weight:600}
+.field label span,.required-note b{color:var(--red)}
+
+.field input,.field select,.field textarea{
+  width:100%;min-height:48px;padding:13px 15px;outline:0;
+  border:1px solid #ffffff1f;border-radius:5px;background:#252529;color:var(--text);
+  font:12px Manrope,sans-serif;transition:.2s
+}
+
+.field input::placeholder,.field textarea::placeholder{color:#777276}
+
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--red);background:#29282c;box-shadow:0 0 0 3px #e3262d1f
+}
+
+.field input.invalid{border-color:#ff555b;box-shadow:0 0 0 3px #e3262d1f}
+.field input[type=date],.field select{color-scheme:dark}
+.field select{cursor:pointer}
+.field select option{background:#252529;color:#fff}
+.field textarea{min-height:135px;resize:vertical;line-height:1.7}
+.field-hint{margin-top:-2px;color:#858084;font:10px Manrope,sans-serif}
+
+.form-notice{
+  display:flex;align-items:flex-start;gap:11px;margin:25px 0 22px;padding:13px 14px;
+  border:1px solid #e3262d38;border-radius:5px;background:#e3262d0e
+}
+
+.notice-icon{
+  flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;
+  border-radius:50%;background:var(--red);color:#fff;font:700 11px sans-serif
+}
+
+.form-notice p{margin:0;color:#c4bdba;font:10px/1.7 Manrope,sans-serif}
+
+.submit-button{
+  width:100%;min-height:51px;display:flex;align-items:center;justify-content:center;
+  gap:14px;border:0;border-radius:5px;background:var(--red);color:#fff;cursor:pointer;
+  font:600 12px Manrope,sans-serif;transition:.2s
+}
+
+.submit-button:hover{background:#c91d25;transform:translateY(-1px)}
+.button-arrow{font-size:18px}
+
+.form-message{
+  min-height:18px;margin:12px 0 0;color:#ff777c;font:11px/1.6 Manrope,sans-serif
+}
+
+.form-message.success{color:#a6d6a8}
+
+.form-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  margin-top:23px;padding-top:19px;border-top:1px solid var(--line)
+}
+
+.return-link{color:#bdb7b3;font-size:11px}
+.return-link:hover{color:#fff}
+.return-link span{margin-right:6px;color:var(--red)}
+.required-note{color:#858084;font:9px Manrope,sans-serif}
+
+.page-caption{
+  display:flex;justify-content:space-between;gap:15px;margin-top:18px;padding:0 5px;
+  color:#777174;font:9px Manrope,sans-serif;letter-spacing:1px
+}
+
+.page-caption b{margin-left:5px;color:var(--red)}
+
+.icon-text,.nav-item,.menu-item,.feature-item,.card-icon,.action-icon{
+  display:inline-flex;align-items:center;gap:10px
+}
+
+.form-label,label{align-items:center}
+
+.icon-text svg,.nav-item svg,.menu-item svg,.feature-item svg,
+.card-icon svg,.action-icon svg,.icon-text i,.nav-item i,.menu-item i,
+.feature-item i,.card-icon i,.action-icon i{
+  flex:0 0 auto;display:inline-block;vertical-align:middle
+}
+
+.case-card{
+    display:block;
+    color:inherit;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.case-card:hover{
+    border-color:var(--red);
+    transform:translateY(-2px);
+}
+
+@media(max-width:600px){
+  body{padding:22px 14px;align-items:start}
+  .topbar{margin-bottom:17px}
+  .brand{gap:8px;font-size:15px}
+  .brand-mark{width:34px;height:34px}
+  .back-link{padding:9px 10px;font-size:9px}
+  .form-card{padding:25px 19px}
+  .form-grid{grid-template-columns:1fr;gap:18px}
+  .field-full{grid-column:auto}
+  .form-heading h1{font-size:36px}
+  .form-bottom,.page-caption{align-items:flex-start;flex-direction:column}
+}
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\site.css =====
+
+
+* {
+  box-sizing: border-box;
+}
+
+body.site {
+  --c-bg: #0c0c0d;
+  --c-ink: #f4f4f2;
+  --c-muted: #8c8c90;
+  --c-red: #e84545;
+  --c-red2: #b81f26;
+  --c-line: #2a2a2d;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 32px 48px 48px;
+  color: var(--c-ink);
+  font: 400 15px/1.5 "Manrope", sans-serif;
+  background: radial-gradient(120% 90% at 30% 100%, #17171a 0%, var(--c-bg) 60%);
+  background-attachment: fixed;
+}
+
+body.site a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body.site a:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 4px;
+}
+
+.site-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.site .capa-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.site .capa-logo i {
+  width: 10px;
+  height: 10px;
+  background: var(--c-red);
+  display: block;
+}
+
+.site .capa-hot {
+  font-size: 13px;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.site .capa-hot b {
+  color: var(--c-ink);
+  font-weight: 700;
+  font-size: 15px;
+  margin-left: 6px;
+}
+
+.site .site-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  justify-content: center;
+  border: 0;
+}
+
+.site .site-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--c-muted);
+}
+
+.site .site-menu a::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #55555a;
+  order: -1;
+}
+
+.site .site-menu a:hover,
+.site .site-menu a[aria-current] {
+  color: var(--c-ink);
+}
+
+.site .site-menu a:hover::after,
+.site .site-menu a[aria-current]::after {
+  background: var(--c-red);
+}
+
+.site .container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 0 0;
+}
+
+.site .page-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 0 0;
+}
+
+.site .container h1,
+.site .form-heading h1 {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  max-width: 14em;
+  color: var(--c-ink);
+  font: 500 clamp(34px, 4.6vw, 60px)/1.06 "Manrope", sans-serif;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+
+.site .container h1 .red,
+.site .form-heading h1 em {
+  color: var(--c-red);
+  font-style: normal;
+}
+
+.site .container h1::after,
+.site .form-heading h1::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 2px;
+  margin: 22px 0 30px;
+  background: var(--c-red);
+}
+
+.site .form-heading h1::after {
+  margin-bottom: 16px;
+}
+
+.site .container > p,
+.site .form-heading p {
+  max-width: 52ch;
+  margin: 0 0 36px;
+  padding-left: 14px;
+  border-left: 2px solid var(--c-red);
+  color: var(--c-muted);
+  font: 400 13.5px/1.6 "Manrope", sans-serif;
+}
+
+.site .container > p strong {
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+.site .case-card,
+.site .investigator-card,
+.site .suspect-card,
+.site .option-card {
+  display: block;
+  margin: 0 0 16px;
+  padding: 24px 26px;
+  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--c-line);
+  border-left: 2px solid var(--c-red);
+  border-radius: 0;
+  box-shadow: none;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+
+.site .case-card:hover,
+.site .investigator-card:hover,
+.site .suspect-card:hover,
+.site .option-card:hover {
+  background: rgba(232, 69, 69, .06);
+  border-color: #3a3a3e;
+  border-left-color: var(--c-red);
+  transform: none;
+}
+
+.site .option-card:hover {
+  transform: translateY(-2px);
+}
+
+.site .case-card h3,
+.site .investigator-card h3,
+.site .suspect-card h3,
+.site .option-card h3 {
+  margin: 0 0 12px;
+  color: var(--c-ink);
+  font: 500 20px/1.25 "Manrope", sans-serif;
+  letter-spacing: -.01em;
+}
+
+.site .case-card p,
+.site .investigator-card p,
+.site .suspect-card p,
+.site .option-card p {
+  margin: 6px 0;
+  color: var(--c-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.site .case-card strong,
+.site .investigator-card strong,
+.site .suspect-card strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+@media (min-width: 1000px) {
+  .site .container:has(.case-card, .investigator-card, .suspect-card) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 20px;
+  }
+
+  .site .container:has(.case-card, .investigator-card, .suspect-card) > h1,
+  .site .container:has(.case-card, .investigator-card, .suspect-card) > p,
+  .site .container:has(.case-card, .investigator-card, .suspect-card) > .back-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+.site .grid-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 20px;
+}
+
+.site .grid-options .option-card {
+  margin: 0;
+}
+
+.site .back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--c-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.site .back-btn:hover {
+  background: none;
+}
+
+.site .back-btn span {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #55555a;
+  border-radius: 50%;
+  transition: background .2s, border-color .2s;
+}
+
+.site .back-btn span svg {
+  transform: scaleX(-1);
+}
+
+.site .back-btn:hover span {
+  background: var(--c-red);
+  border-color: var(--c-red);
+}
+
+.site .page-back {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding-top: 24px;
+}
+
+.site .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--c-muted);
+  font: 600 12.5px "Manrope", sans-serif;
+  transition: color .2s;
+}
+
+.site .back-link:hover {
+  color: var(--c-ink);
+  background: none;
+}
+
+.site .back-link span {
+  margin: 0;
+  color: var(--c-red);
+}
+
+.site .form-card {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--c-line);
+  border-left: 2px solid var(--c-red);
+  border-radius: 0;
+  background: rgba(255, 255, 255, .025);
+  box-shadow: none;
+}
+
+.site .section-tag {
+  color: var(--c-red);
+  font: 600 11px "Manrope", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.site .section-tag i {
+  border-radius: 0;
+  box-shadow: none;
+  width: 8px;
+  height: 8px;
+}
+
+.site .section-tag span {
+  color: var(--c-muted);
+}
+
+.site .form-heading {
+  margin-bottom: 32px;
+}
+
+.site .form-heading h1 {
+  margin-top: 16px;
+}
+
+.site .form-heading p {
+  margin-bottom: 8px;
+}
+
+.site .field label {
+  color: var(--c-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.site .field label span,
+.site .required-note b {
+  color: var(--c-red);
+}
+
+.site .field input,
+.site .field select,
+.site .field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border: 1px solid var(--c-line);
+  border-radius: 0;
+  background: #121214;
+  color: var(--c-ink);
+  font: 400 13.5px "Manrope", sans-serif;
+}
+
+.site .field input:focus,
+.site .field select:focus,
+.site .field textarea:focus {
+  border-color: var(--c-red);
+  background: #161618;
+  box-shadow: none;
+}
+
+.site .field input[type="date"],
+.site .field select {
+  color-scheme: dark;
+}
+
+.site .field select {
+  cursor: pointer;
+}
+
+.site .field select option {
+  background: #252529;
+  color: #fff;
+}
+
+.site .field-hint,
+.site .form-notice p {
+  color: var(--c-muted);
+  font-family: "Manrope", sans-serif;
+}
+
+.site .form-notice {
+  border-radius: 0;
+  border: 1px solid var(--c-line);
+  border-left: 2px solid var(--c-red);
+  background: rgba(232, 69, 69, .05);
+}
+
+.site .form-bottom {
+  border-top-color: var(--c-line);
+}
+
+.site .submit-button {
+  border-radius: 0;
+  background: var(--c-red);
+  color: #fff;
+  font: 600 13px "Manrope", sans-serif;
+  transition: background .2s;
+}
+
+.site .submit-button:hover {
+  background: var(--c-red2);
+  transform: none;
+}
+
+.site .nav-item,
+.site .menu-item,
+.site .feature-item,
+.site .icon-text,
+.site .action-icon,
+.site .card-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aviso-site {
+  width: 100%;
+  max-width: 1100px;
+  margin: 20px auto 0;
+}
+
+.aviso {
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--c-line);
+  border-left: 3px solid var(--c-muted);
+  background: rgba(255, 255, 255, .04);
+  font-size: 14px;
+}
+
+.aviso-ok {
+  border-left-color: #3fb97a;
+}
+
+.aviso-erro {
+  border-left-color: var(--c-red);
+}
+
+.site [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 1100px) {
+  .site .capa-hot {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  body.site {
+    padding: 22px 22px 36px;
+  }
+
+  .site-top {
+    flex-wrap: wrap;
+  }
+
+  .site .site-menu {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+  }
+
+  .site .site-menu a::after {
+    display: none;
+  }
+
+  .site .site-menu a[aria-current] {
+    color: var(--c-red);
+  }
+
+  .site .grid-options {
+    grid-template-columns: 1fr;
+  }
+
+  .site .container,
+  .site .page-shell {
+    padding-top: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  body.site {
+    padding: 22px 14px;
+  }
+
+  .site .form-card {
+    padding: 26px 20px;
+  }
+
+  .site .form-heading h1 {
+    font-size: 38px;
+  }
+
+  .site .container h1 {
+    font-size: 38px;
+  }
+
+  .site .site-menu {
+    gap: 12px 18px;
+  }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\style.css =====
+
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0d;
+  --bar:#141416;
+  --paper:#f4f4f2;
+  --red:#e84545;
+  --red-dark:#b81f26;
+  --text:#f4f4f2;
+  --muted:#8c8c90;
+  --line:#2a2a2e;
+  --display:"Manrope",'Arial Narrow',Impact,sans-serif;
+  --mono:"Manrope",'Courier New',sans-serif;
+  --font-sm:13px;
+  --font-md:15px;
+  --font-lg:17px;
+  --space-sm:20px;
+  --space-md:40px;
+  --space-lg:64px;
+  box-sizing:border-box;
+}
+
+*,*::before,*::after{box-sizing:inherit}
+
+html{
+  height:100%;
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+.nav{
+  position:relative;
+  z-index:5;
+  height:72px;
+  padding:0 clamp(var(--space-sm),3.5vw,var(--space-lg));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  color:#fff;
+  font-family:var(--display);
+  font-size:30px;
+  font-weight:700;
+  letter-spacing:-.5px;
+  text-transform:uppercase;
+}
+
+.logo span{color:var(--red)}
+
+.menu{
+  display:flex;
+  gap:36px;
+  font-family:var(--display);
+  font-size:var(--font-lg);
+  font-weight:500;
+}
+
+.menu a{
+  padding:6px 0;
+  transition:color .2s;
+}
+
+.menu a:hover,
+.menu a[aria-current]{color:var(--red)}
+
+.search{
+  padding:6px;
+  border:0;
+  background:none;
+  color:#fff;
+  cursor:pointer;
+}
+
+.search:focus-visible,
+.menu a:focus-visible{
+  outline:2px solid var(--red);
+  outline-offset:4px;
+}
+
+.sobre{
+  max-width:1200px;
+  margin:0 auto;
+  padding:clamp(56px,8vw,110px) clamp(var(--space-sm),3.5vw,var(--space-lg));
+}
+
+.sobre-title{
+  margin:0 0 clamp(48px,8vw,96px);
+  color:var(--paper);
+  font-family:var(--display);
+  font-size:clamp(34px,5vw,64px);
+  font-weight:700;
+  line-height:1.1;
+  text-align:center;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.sobre-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:clamp(32px,4vw,var(--space-lg));
+}
+
+.sobre-num{
+  display:block;
+  color:var(--red);
+  font-family:var(--display);
+  font-size:clamp(48px,6vw,80px);
+  font-weight:700;
+  line-height:1;
+}
+
+.sobre-item h3{
+  margin:16px 0 var(--space-sm);
+  color:#fff;
+  font-family:var(--display);
+  font-size:clamp(24px,2.4vw,34px);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.sobre-item p{
+  margin:0 0 28px;
+  color:var(--muted);
+  font-size:var(--font-md);
+  line-height:1.8;
+}
+
+.sobre-link{
+  display:block;
+  padding-top:var(--space-sm);
+  border-top:1px solid #555;
+  color:var(--paper);
+  font-family:var(--display);
+  font-size:var(--font-lg);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.sobre-link:hover{
+  color:var(--red);
+}
+
+.diferenciais{
+  position:relative;
+  padding:clamp(80px,14vw,200px) clamp(var(--space-sm),3.5vw,var(--space-lg)) clamp(56px,8vw,96px);
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.35) 60%,rgba(0,0,0,.85)),
+
+    #050505;
+}
+
+.diferenciais-inner{
+  max-width:1100px;
+  margin:0 auto;
+}
+
+.diferenciais-title{
+  margin:0 0 12px;
+  color:#fff;
+  font-family:var(--display);
+  font-size:clamp(34px,4.5vw,56px);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.diferenciais-support{
+  margin:0 0 clamp(40px,7vw,90px);
+  color:#fff;
+  font-family:var(--display);
+  font-size:clamp(18px,2vw,26px);
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+.diferenciais-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:clamp(16px,2.5vw,32px);
+}
+
+.diferenciais-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:28px;
+  padding:clamp(32px,4vw,64px) 28px;
+  background:rgba(190,190,190,.88);
+  color:#2a2a2a;
+  text-align:center;
+}
+
+.diferenciais-card h3{
+  margin:0;
+  color:#111;
+  font-family:var(--display);
+  font-size:clamp(17px,1.6vw,22px);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.5px;
+}
+
+.mensagens-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    width: min(400px, calc(100% - 40px));
+}
+
+.mensagem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 5px 20px rgba(0,0,0,.4);
+}
+
+.mensagem-erro {
+    background: #351416;
+    color: #ffb4b4;
+    border-left: 4px solid #e84545;
+}
+
+.mensagem-ok {
+    background: #142d20;
+    color: #a8f0c4;
+    border-left: 4px solid #35bd72;
+}
+
+.mensagem button {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+@media(max-width:900px){
+  .menu{display:none}
+  .sobre-grid,
+  .diferenciais-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+html, body { font-family: "Manrope", sans-serif; }
+body { background-color: #0c0c0d; color: #f4f4f2; }
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon,
+.form-label,
+label {
+  align-items: center;
+}
+
+.icon-text,
+.nav-item,
+.menu-item,
+.feature-item,
+.card-icon,
+.action-icon {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.nav-item svg,
+.menu-item svg,
+.feature-item svg,
+.card-icon svg,
+.action-icon svg,
+.icon-text svg,
+.nav-item i,
+.menu-item i,
+.feature-item i,
+.card-icon i,
+.action-icon i,
+.icon-text i {
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\static\suspeitos.css =====
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 2.8%;
+    background: #0c0c0d;
+    color: #f4f4f2;
+    font-family: "Manrope", sans-serif;
+}
+
+h1 {
+    margin: 0 0 30px;
+    font-size: clamp(32px, 4vw, 64px);
+    font-weight: 500;
+    letter-spacing: -2px;
+    color: #f4f4f2;
+}
+
+h1 span {
+    color: #e84545;
+}
+
+h1::after {
+    content: "";
+    display: block;
+    width: 35px;
+    height: 3px;
+    margin-top: 20px;
+    background: #e84545;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #2a2a2e;
+    border-radius: 10px;
+    background: #141416;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #141416;
+    color: #f4f4f2;
+    font-size: 14px;
+}
+
+thead {
+    background: #202023;
+    color: #fff;
+}
+
+th, td {
+    padding: 17px 15px;
+    border-bottom: 1px solid #2a2a2e;
+    text-align: left;
+}
+
+th {
+    font-weight: 700;
+    color: #e84545;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: .7px;
+}
+
+td {
+    color: #d1d1d3;
+}
+
+tbody tr {
+    transition: background .2s;
+}
+
+tbody tr:hover {
+    background: #222225;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.exportar,
+button {
+    display: inline-block;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #df5151;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #df5151;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.exportar:hover,
+button:hover {
+    background: #b81f26;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 25px 15px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 700px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    th, td {
+        padding: 13px 12px;
+    }
+}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\adicionar_evidencia.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Adicionar EvidÃªncia | InvestigaÃ§Ã£o Policial</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='site.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='adicionar_evidencia.css') }}"
+    >
+
+</head>
+
+<body class="site">
+
+    {% set ativo = 'adicionar' %}
+    {% include '_cabecalho.html' %}
+
+    <main class="page-shell">
+
+        <div class="page-back">
+            <a
+                href="{{ url_for('pagina_adicionar_informacoes') }}"
+                class="back-link"
+            >
+                Voltar ao painel <span>â†—</span>
+            </a>
+        </div>
+
+        <section class="form-card">
+
+            <div class="form-heading">
+
+                <div class="section-tag">
+                    <i></i>
+                    NOVO REGISTRO
+                    <span>/ EVIDÃŠNCIAS</span>
+                </div>
+
+                <h1>
+                    Adicionar <em>EvidÃªncia</em>
+                </h1>
+
+                <p>
+                    Registre uma nova evidÃªncia encontrada durante
+                    uma investigaÃ§Ã£o e vincule-a ao caso correspondente.
+                </p>
+
+            </div>
+
+            <form
+                action="{{ url_for('salvar_evidencia') }}"
+                method="POST"
+                id="evidenceForm"
+            >
+
+                <div class="form-grid">
+
+                    <div class="field field-full">
+
+                        <label for="descricao">
+                            DescriÃ§Ã£o da evidÃªncia
+                            <span>*</span>
+                        </label>
+
+                        <textarea
+                            id="descricao"
+                            name="descricao"
+                            rows="6"
+                            placeholder="Descreva a evidÃªncia encontrada..."
+                            maxlength="3000"
+                            required
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Informe detalhes relevantes sobre a evidÃªncia.
+                        </span>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="tipo">
+                            Tipo de evidÃªncia
+                            <span>*</span>
+                        </label>
+
+                        <select
+                            id="tipo"
+                            name="tipo"
+                            required
+                        >
+
+                            <option value="" disabled selected>
+                                Selecione o tipo
+                            </option>
+
+                            <option value="Digital">
+                                Digital
+                            </option>
+
+                            <option value="Documento">
+                                Documento
+                            </option>
+
+                            <option value="Objeto">
+                                Objeto
+                            </option>
+
+                            <option value="Fotografia">
+                                Fotografia
+                            </option>
+
+                            <option value="VÃ­deo">
+                                VÃ­deo
+                            </option>
+
+                            <option value="ImpressÃ£o digital">
+                                ImpressÃ£o digital
+                            </option>
+
+                            <option value="BiolÃ³gica">
+                                BiolÃ³gica
+                            </option>
+
+                            <option value="Outro">
+                                Outro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="local_encontrada">
+                            Local encontrada
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="local_encontrada"
+                            name="local_encontrada"
+                            placeholder="Onde foi encontrada?"
+                            maxlength="300"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="data_coleta">
+                            Data da coleta
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="data_coleta"
+                            name="data_coleta"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="caso_id">
+                            ID do caso
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="caso_id"
+                            name="caso_id"
+                            placeholder="Ex.: 12"
+                            min="1"
+                            required
+                        >
+
+                        <span class="field-hint">
+                            Informe o ID do caso relacionado.
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-notice">
+
+                    <span class="notice-icon">
+                        !
+                    </span>
+
+                    <p>
+                        Revise todas as informaÃ§Ãµes antes de registrar.
+                        A evidÃªncia serÃ¡ vinculada ao caso informado.
+                    </p>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                >
+
+                    ADICIONAR EVIDÃŠNCIA
+
+                    <span class="button-arrow">
+                        â†’
+                    </span>
+
+                </button>
+
+                <p
+                    class="form-message"
+                    id="formMessage"
+                ></p>
+
+                <div class="form-bottom">
+
+                    <a
+                        href="{{ url_for('pagina_adicionar_informacoes') }}"
+                        class="return-link"
+                    >
+
+                        <span>â†</span>
+
+                        Voltar para registros
+
+                    </a>
+
+                    <span class="required-note">
+
+                        <b>*</b>
+                        Campos obrigatÃ³rios
+
+                    </span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="page-caption">
+
+            <span>
+                CENTRAL DE INVESTIGAÃ‡Ã•ES Â· 2026
+            </span>
+
+            <span>
+                ACESSO CONTROLADO
+                <b>â—</b>
+            </span>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\adicionar_informacoes.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestigaÃ§Ã£o Policial â€“ Adicionar InformaÃ§Ãµes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='add_info.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body class="site">
+
+{% set ativo = 'adicionar' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Painel de Controle: <span class="red">Adicionar Registros</span></h1>
+    <p>Selecione o tipo de registro que deseja inserir no banco de dados da investigaÃ§Ã£o:</p>
+
+    <div class="grid-options">
+        <a href="{{ url_for('pagina_novo_suspeito') }}" class="option-card">
+            <h3>Cadastrar Suspeito</h3>
+            <p>Adicionar novo suspeito, dados pessoais, CPF e vÃ­nculo com caso.</p>
+        </a>
+
+        <a href="{{ url_for('pagina_registrar_caso') }}" class="option-card">
+    <h3>Registrar Caso</h3>
+    <p>Abrir um novo dossiÃª de crime com descriÃ§Ã£o e tipo.</p>
+        </a>
+
+        <a href="{{ url_for('pagina_nova_evidencia') }}" class="option-card">
+            <h3>Adicionar EvidÃªncia</h3>
+            <p>Registrar pistas, objetos ou vestÃ­gios encontrados na cena.</p>
+        </a>
+
+        <a href="{{ url_for('pagina_nova_testemunha') }}" class="option-card">
+            <h3>Cadastrar Testemunha</h3>
+            <p>Adicionar depoimentos ou informaÃ§Ãµes prestadas por testemunhas.</p>
+        </a>
+    </div>
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar Ã  PÃ¡gina Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+</div>
+
+</body>
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\cadastrar_investigador.html =====
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Investigador</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastrar_investigador.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body class="site">
+
+    {% set ativo = 'adicionar' %}
+    {% include '_cabecalho.html' %}
+
+    <main class="cadastro-investigador">
+        <a href="{{ url_for('pagina_investigadores') }}" class="voltar">
+            Voltar aos investigadores
+        </a>
+
+        <section class="formulario-container">
+
+            <div class="identificacao">
+                <span class="quadrado"></span>
+                NOVO REGISTRO
+                <span class="separador">/</span>
+                INVESTIGADORES
+            </div>
+
+            <h1>Cadastrar <span>investigador.</span></h1>
+
+            <div class="linha-vermelha"></div>
+
+            <p class="descricao">
+                Adicione um investigador ao banco de registros.
+                Preencha os campos abaixo com atenÃ§Ã£o.
+            </p>
+
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="mensagem mensagem-{{ categoria }}">
+                            {{ mensagem }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('salvar_investigador') }}" method="POST">
+
+                <div class="campo">
+                    <label for="nome">Nome completo <span>*</span></label>
+                    <input type="text" id="nome" name="nome"
+                           placeholder="Digite o nome completo" required>
+                </div>
+
+                <div class="campo">
+                    <label for="matricula">MatrÃ­cula <span>*</span></label>
+                    <input type="text" id="matricula" name="matricula"
+                           placeholder="Ex.: INSP-2024-88" required>
+                </div>
+
+                <div class="campo">
+                    <label for="cargo">Cargo / Patente <span>*</span></label>
+                    <input type="text" id="cargo" name="cargo"
+                           placeholder="Ex.: Investigador Chefe" required>
+                </div>
+
+                <div class="campo">
+                    <label for="telefone">Telefone <span>*</span></label>
+                    <input type="tel" id="telefone" name="telefone"
+                           placeholder="Ex.: 11977771111" required>
+                </div>
+
+                <div class="campo">
+                    <label for="email">Email <span>*</span></label>
+                    <input type="email" id="email" name="email"
+                           placeholder="exemplo@policia.gov" required>
+                </div>
+
+                <button type="submit">Cadastrar investigador</button>
+
+            </form>
+        </section>
+    </main>
+
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\cadastrar_suspeito.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111114">
+
+  <title>Cadastrar suspeito | Central de InvestigaÃ§Ãµes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='cadastrar_suspeito.css') }}">
+      <link
+rel="stylesheet"href="{{ url_for('static', filename='site.css') }}">
+
+  <script src="{{ url_for('arquivos_js', nome='cadastrar_suspeito.js') }}" defer></script>
+</head>
+
+<body class="site">
+
+  {% set ativo = 'adicionar' %}
+  {% include '_cabecalho.html' %}
+
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+      <div class="mensagens-container">
+        {% for categoria, mensagem in mensagens %}
+          <div class="mensagem mensagem-{{ categoria }}" role="alert">
+            <span>{{ mensagem }}</span>
+
+            <button type="button" aria-label="Fechar mensagem"
+                    onclick="this.parentElement.remove()">
+              &times;
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="page-back">
+    <a href="{{ url_for('home') }}" class="back-link">
+      Voltar ao inÃ­cio
+    </a>
+  </div>
+
+  <main class="page-shell">
+
+    <section class="form-card" aria-labelledby="page-title">
+
+      <div class="form-heading">
+        <span class="section-tag">
+          <i></i> NOVO REGISTRO <span>/ SUSPEITOS</span>
+        </span>
+
+        <h1 id="page-title">
+          Cadastrar <em>suspeito.</em>
+        </h1>
+
+        <p>
+          Adicione uma pessoa ao banco de registros da investigaÃ§Ã£o.
+          Preencha os campos abaixo com atenÃ§Ã£o.
+        </p>
+      </div>
+
+      <form id="suspectForm"
+            action="{{ url_for('salvar_suspeito') }}"
+            method="POST"
+            novalidate>
+
+        <div class="form-grid">
+
+          <div class="field field-full">
+            <label for="nome">
+              Nome completo <span>*</span>
+            </label>
+
+            <input
+              type="text"
+              id="nome"
+              name="nome"
+              placeholder="Digite o nome completo"
+              autocomplete="name"
+              required
+              maxlength="120">
+          </div>
+
+          <div class="field">
+            <label for="nascimento">
+              Data de nascimento <span>*</span>
+            </label>
+
+            <input
+    type="date"
+    id="nascimento"
+    name="nascimento"
+    required>
+          </div>
+
+          <div class="field">
+            <label for="cpf">
+              CPF <span>*</span>
+            </label>
+
+            <input
+              type="text"
+              id="cpf"
+              name="cpf"
+              placeholder="000.000.000-00"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="14"
+              required>
+          </div>
+
+          <div class="field field-full">
+            <label for="endereco">EndereÃ§o</label>
+
+            <input
+              type="text"
+              id="endereco"
+              name="endereco"
+              placeholder="Rua, nÃºmero, bairro e cidade"
+              autocomplete="street-address"
+              maxlength="180">
+          </div>
+
+          <div class="field field-full">
+            <label for="caso_id">
+              ID do caso relacionado
+            </label>
+
+            <input
+              type="number"
+              id="caso_id"
+              name="caso_id"
+              placeholder="Ex.: 12"
+              min="1">
+
+            <small class="field-hint">
+              Campo opcional. Informe o nÃºmero (ID) do caso, se houver.
+            </small>
+          </div>
+
+        </div>
+
+        <div class="form-notice" role="note">
+          <span class="notice-icon" aria-hidden="true">!</span>
+
+          <p>
+            Confira as informaÃ§Ãµes antes de concluir.
+            Dados pessoais devem ser tratados com acesso restrito.
+          </p>
+        </div>
+
+        <button class="submit-button" type="submit">
+          <span>Cadastrar suspeito</span>
+          <span class="button-arrow" aria-hidden="true">â†’</span>
+        </button>
+
+        <p id="formMessage" class="form-message"
+           role="status" aria-live="polite"></p>
+
+      </form>
+
+      <footer class="form-bottom">
+        <a href="{{ url_for('home') }}" class="return-link">
+          Voltar para a pÃ¡gina inicial
+        </a>
+
+        <span class="required-note">
+          <b>*</b> Campos obrigatÃ³rios
+        </span>
+      </footer>
+
+    </section>
+
+    <footer class="page-caption">
+      <span></span>
+      <span>AMBIENTE DE DADOS <b>â—</b></span>
+    </footer>
+
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const nascimento = document.getElementById("nascimento");
+      const cpf = document.getElementById("cpf");
+
+      if (nascimento) {
+        const hoje = new Date();
+        const dataMaxima = new Date(
+          hoje.getFullYear() - 120,
+          hoje.getMonth(),
+          hoje.getDate()
+        );
+
+        const formatarData = (data) => {
+          const ano = data.getFullYear();
+          const mes = String(data.getMonth() + 1).padStart(2, "0");
+          const dia = String(data.getDate()).padStart(2, "0");
+          return `${ano}-${mes}-${dia}`;
+        };
+
+        nascimento.max = formatarData(hoje);
+        nascimento.min = formatarData(dataMaxima);
+      }
+
+      if (cpf) {
+        cpf.addEventListener("input", function () {
+          let valor = cpf.value.replace(/\D/g, "").slice(0, 11);
+
+          valor = valor.replace(
+            /^(\d{3})(\d)/,
+            "$1.$2"
+          );
+
+          valor = valor.replace(
+            /^(\d{3})\.(\d{3})(\d)/,
+            "$1.$2.$3"
+          );
+
+          valor = valor.replace(
+            /^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/,
+            "$1.$2.$3-$4"
+          );
+
+          cpf.value = valor;
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\cadastrar_testemunha.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cadastrar Testemunha | InvestigaÃ§Ã£o Policial</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='site.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='cadastrar_testemunha.css') }}"
+    >
+</head>
+
+<body class="site">
+
+    {% set ativo = 'adicionar' %}
+    {% include '_cabecalho.html' %}
+
+    <main class="page-shell">
+
+        <div class="page-back">
+            <a
+                href="{{ url_for('pagina_adicionar_informacoes') }}"
+                class="back-link"
+            >
+                Voltar ao painel <span>â†—</span>
+            </a>
+        </div>
+
+        <section class="form-card">
+
+            <div class="form-heading">
+
+                <div class="section-tag">
+                    <i></i>
+                    NOVO REGISTRO
+                    <span>/ TESTEMUNHAS</span>
+                </div>
+
+                <h1>
+                    Adicionar <em>Testemunha</em>
+                </h1>
+
+                <p>
+                    Registre as informaÃ§Ãµes de uma testemunha
+                    relacionada Ã  investigaÃ§Ã£o e vincule-a ao caso correspondente.
+                </p>
+
+            </div>
+
+            <form
+                action="{{ url_for('salvar_testemunha') }}"
+                method="POST"
+                id="witnessForm"
+            >
+
+                <div class="form-grid">
+
+                    <div class="field field-full">
+
+                        <label for="nome">
+                            Nome da testemunha
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nome"
+                            name="nome"
+                            placeholder="Digite o nome completo da testemunha"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="telefone">
+                            Telefone
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="telefone"
+                            name="telefone"
+                            placeholder="Ex.: (19) 99999-9999"
+                            maxlength="20"
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="endereco">
+                            EndereÃ§o
+                        </label>
+
+                        <input
+                            type="text"
+                            id="endereco"
+                            name="endereco"
+                            placeholder="EndereÃ§o da testemunha"
+                        >
+
+                    </div>
+
+                    <div class="field field-full">
+
+                        <label for="depoimento">
+                            Depoimento
+                        </label>
+
+                        <textarea
+                            id="depoimento"
+                            name="depoimento"
+                            rows="7"
+                            placeholder="Registre o depoimento da testemunha..."
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Registre as informaÃ§Ãµes fornecidas pela testemunha.
+                        </span>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="caso_id">
+                            ID do caso
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="caso_id"
+                            name="caso_id"
+                            placeholder="Ex.: 12"
+                            min="1"
+                            required
+                        >
+
+                        <span class="field-hint">
+                            Informe o ID do caso relacionado.
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-notice">
+
+                    <span class="notice-icon">!</span>
+
+                    <p>
+                        Revise todas as informaÃ§Ãµes antes de registrar.
+                        A testemunha serÃ¡ vinculada ao caso informado.
+                    </p>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                >
+                    ADICIONAR TESTEMUNHA
+
+                    <span class="button-arrow">
+                        â†’
+                    </span>
+                </button>
+
+                <p
+                    class="form-message"
+                    id="formMessage"
+                ></p>
+
+                <div class="form-bottom">
+
+                    <a
+                        href="{{ url_for('pagina_adicionar_informacoes') }}"
+                        class="return-link"
+                    >
+                        <span>â†</span>
+                        Voltar para registros
+                    </a>
+
+                    <span class="required-note">
+                        <b>*</b>
+                        Campos obrigatÃ³rios
+                    </span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="page-caption">
+
+            <span>
+                CENTRAL DE INVESTIGAÃ‡Ã•ES Â· 2026
+            </span>
+
+            <span>
+                ACESSO CONTROLADO
+                <b>â—</b>
+            </span>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\cadastro.html =====
+
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='cadastro.css') }}">
+</head>
+<body>
+    <main class="cadastro-page">
+        <section class="cadastro-box" aria-labelledby="cadastro-title">
+            <p class="cadastro-eyebrow">Sistema de investigaÃ§Ã£o policial</p>
+            <h1 id="cadastro-title">Criar conta</h1>
+            <p class="cadastro-description">Cadastre seus dados para acessar o sistema.</p>
+
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensagem in mensagens %}
+                    <p class="flash {{ categoria }}" role="alert">{{ mensagem }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <form class="cadastro-form" method="POST">
+                <label for="nome">Nome</label>
+                <input id="nome" type="text" name="nome" placeholder="Seu nome" autocomplete="name" required>
+
+                <label for="email">E-mail</label>
+                <input id="email" type="email" name="email" placeholder="nome@exemplo.com" autocomplete="email" required>
+
+                <label for="senha">Senha</label>
+                <input id="senha" type="password" name="senha" placeholder="MÃ­nimo de 8 caracteres" autocomplete="new-password" minlength="8" required>
+
+                <button type="submit">Cadastrar</button>
+            </form>
+
+            <p class="cadastro-footer">JÃ¡ tem uma conta? <a href="{{ url_for('login') }}">Entrar</a></p>
+        </section>
+    </main>
+</body>
+</html>
+  
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\detalhes_caso.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ caso.titulo }} | InvestigaÃ§Ã£o Policial</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 20px 60px;
+            min-height: 100vh;
+            background: #0c0c0d;
+            color: #f4f4f2;
+            font-family: "Manrope", sans-serif;
+        }
+
+        .voltar {
+            display: block;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto 18px;
+            color: #8c8c90;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color .2s;
+        }
+
+        .voltar:hover {
+            color: #e84545;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 45px 50px;
+            background: linear-gradient(145deg, #141416, #101011);
+            border: 1px solid #2a2a2d;
+            border-left: 3px solid #e84545;
+        }
+
+        .identificacao {
+            margin-bottom: 18px;
+            color: #e84545;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .titulo {
+            margin: 0 0 18px;
+            font-size: clamp(38px, 5vw, 60px);
+            font-weight: 500;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+
+        .linha {
+            width: 35px;
+            height: 3px;
+            margin-bottom: 30px;
+            background: #e84545;
+        }
+
+        .informacoes {
+            width: 100%;
+            padding: 25px;
+            margin-bottom: 35px;
+            background: #111113;
+            border: 1px solid #2a2a2d;
+            border-left: 2px solid #e84545;
+        }
+
+        .informacoes p {
+            margin: 10px 0;
+            color: #8c8c90;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .informacoes strong {
+            color: #f4f4f2;
+        }
+
+        .secao-titulo {
+            margin: 35px 0 18px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .secao-titulo span {
+            color: #e84545;
+        }
+
+        .lista {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .item,
+        .vazio {
+            padding: 20px;
+            background: #111113;
+            border: 1px solid #2a2a2d;
+            border-left: 2px solid #e84545;
+            color: #b8b8bd;
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .item {
+            transition: background .2s, transform .2s;
+        }
+
+        .item:hover {
+            background: #1b1b1e;
+            transform: translateY(-2px);
+        }
+
+        .vazio {
+            color: #8c8c90;
+        }
+
+
+        .equipe-form {
+            display: grid;
+            gap: 12px;
+            padding: 20px;
+            background: #111113;
+            border: 1px solid #2a2a2d;
+        }
+
+        .equipe-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 16px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .equipe-lista a {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 10px 16px;
+            background: #111113;
+            border: 1px solid #2a2a2d;
+            border-left: 2px solid #e84545;
+            color: #f4f4f2;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background .2s;
+        }
+
+        .equipe-lista a:hover {
+            background: #1b1b1e;
+        }
+
+        .equipe-lista span {
+            color: #8c8c90;
+            font-size: 12px;
+        }
+
+        .equipe-vazia {
+            margin-bottom: 16px;
+        }
+
+        .equipe-dica {
+            color: #8c8c90;
+            font-size: 12px;
+        }
+
+        .equipe-form label {
+            color: #b8b8bd;
+            font-size: 14px;
+        }
+
+        .equipe-form select {
+            min-height: 100px;
+            padding: 10px;
+            background: #1b1b1e;
+            border: 1px solid #2a2a2d;
+            color: #f4f4f2;
+            font: inherit;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 14px 40px;
+            }
+
+            .container {
+                padding: 28px 22px;
+            }
+
+            .titulo {
+                font-size: 38px;
+            }
+
+            .informacoes {
+                padding: 18px;
+            }
+
+            .secao-titulo {
+                font-size: 20px;
+            }
+        }
+
+        
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+</head>
+
+<body>
+
+    <a href="{{ url_for('pagina_casos') }}" class="voltar">
+        â† Voltar para os casos
+    </a>
+
+    <main class="container">
+
+        <div class="identificacao">
+            â–  Detalhes do registro / Casos
+        </div>
+
+        <h1 class="titulo">
+            {{ caso.titulo }}
+        </h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="informacoes">{{ mensagem }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="linha"></div>
+
+        <div class="pdf-bar">
+            <a href="{{ url_for('exportar_pdf_caso', caso_id=caso.id) }}" class="btn-export-pdf">Exportar este caso em PDF</a>
+        </div>
+
+        <section class="informacoes">
+
+            <p>
+                <strong>Tipo de crime:</strong>
+                {{ caso.tipo_crime }}
+            </p>
+
+            <p>
+                <strong>DescriÃ§Ã£o:</strong>
+                {{ caso.descricao }}
+            </p>
+
+        </section>
+
+        <section>
+            <h2 class="secao-titulo"><span>00.</span> Equipe do caso</h2>
+
+            {% if equipe %}
+                <ul class="equipe-lista" aria-label="Investigadores deste caso">
+                    {% for membro in equipe %}
+                        <li>
+                            <a href="{{ url_for('detalhes_investigador', investigador_id=membro.id) }}">
+                                <strong>{{ membro.nome }}</strong>
+                                {% if membro.cargo %}<span>{{ membro.cargo }}</span>{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="vazio equipe-vazia">Nenhum investigador vinculado a este caso ainda.</p>
+            {% endif %}
+            <form action="{{ url_for('salvar_equipe_caso', caso_id=caso.id) }}" method="POST" class="equipe-form">
+                <label for="investigador_ids">Selecione os investigadores que trabalharam neste caso</label>
+                <small class="equipe-dica">Segure Ctrl (âŒ˜ no Mac) para marcar mais de um. Sem ninguÃ©m marcado, a equipe fica vazia.</small>
+                <select id="investigador_ids" name="investigador_ids" multiple size="4">
+                    {% for investigador in investigadores %}
+                        <option value="{{ investigador.id }}"
+                            {% if investigador.id in investigadores_vinculados_ids %}selected{% endif %}>
+                            {{ investigador.nome }}{% if investigador.cargo %} â€” {{ investigador.cargo }}{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-solid">Salvar equipe</button>
+            </form>
+        </section>
+
+        <section>
+
+            <div class="secao-cab">
+                <h2 class="secao-titulo"><span>01.</span> Suspeitos</h2>
+                <a href="{{ url_for('exportar_pdf_suspeitos') }}" class="btn-export-pdf btn-export-pdf--sm">Todos os suspeitos</a>
+            </div>
+
+            <div class="lista">
+
+                {% for suspeito in suspeitos %}
+
+                    <div class="item">
+                        {{ suspeito.nome }}
+                    </div>
+
+                {% else %}
+
+                    <div class="vazio">
+                        Nenhum suspeito cadastrado neste caso.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section>
+
+            <div class="secao-cab">
+                <h2 class="secao-titulo"><span>02.</span> EvidÃªncias</h2>
+                <a href="{{ url_for('exportar_pdf_evidencias') }}" class="btn-export-pdf btn-export-pdf--sm">Todas as evidÃªncias</a>
+            </div>
+
+            <div class="lista">
+
+                {% for evidencia in evidencias %}
+
+                    <div class="item">
+                        {{ evidencia.descricao }}
+                    </div>
+
+                {% else %}
+
+                    <div class="vazio">
+                        Nenhuma evidÃªncia cadastrada neste caso.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section>
+
+            <div class="secao-cab">
+                <h2 class="secao-titulo"><span>03.</span> Testemunhas</h2>
+                <a href="{{ url_for('exportar_pdf_testemunhas') }}" class="btn-export-pdf btn-export-pdf--sm">Todas as testemunhas</a>
+            </div>
+
+            <div class="lista">
+
+                {% for testemunha in testemunhas %}
+
+                    <div class="item">
+                        {{ testemunha.nome }}
+                    </div>
+
+                {% else %}
+
+                    <div class="vazio">
+                        Nenhuma testemunha cadastrada neste caso.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\detalhes_investigador.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{{ investigador.nome }} | InvestigaÃ§Ã£o Policial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='investigadores.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+    <style>
+        .section-title {
+            margin: 36px 0 18px;
+            color: #f4f4f2;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            color: #8c8c90;
+        }
+    </style>
+</head>
+<body class="site">
+    {% set ativo = 'investigadores' %}
+    {% include '_cabecalho.html' %}
+
+    <main class="container">
+        <a class="back-btn" href="{{ url_for('pagina_investigadores') }}">â† Voltar aos investigadores</a>
+
+        <h1>Ficha do <span>Investigador</span></h1>
+
+        <div class="pdf-bar">
+            <a class="btn-export-pdf" href="{{ url_for('exportar_pdf_investigador', investigador_id=investigador.id) }}">Baixar relatÃ³rio em PDF</a>
+        </div>
+
+        <section class="inv-card inv-perfil">
+            <div class="inv-card__topo">
+                <span>
+                    <h2 class="inv-nome">{{ investigador.nome }}</h2>
+                    <span class="inv-cargo">{{ investigador.cargo or 'Cargo nÃ£o informado' }}</span>
+                </span>
+                <span class="inv-total"><b>{{ casos|length }}</b>{{ 'caso' if casos|length == 1 else 'casos' }}</span>
+            </div>
+
+            <dl class="inv-dados">
+                <div><dt>MatrÃ­cula</dt><dd>{{ investigador.matricula or 'NÃ£o informada' }}</dd></div>
+                <div><dt>Email</dt><dd>{{ investigador.email or 'NÃ£o informado' }}</dd></div>
+                <div><dt>Telefone</dt><dd>{{ investigador.telefone or 'NÃ£o informado' }}</dd></div>
+            </dl>
+        </section>
+
+        <h2 class="inv-secao"><span>â€”</span> Casos trabalhados</h2>
+
+        {% for caso in casos %}
+            <a class="case-card" href="{{ url_for('detalhes_caso', caso_id=caso.id) }}">
+                <h3>Caso #{{ caso.id }} â€” {{ caso.titulo }}</h3>
+                <p><strong>Tipo de crime:</strong> {{ caso.tipo_crime or 'NÃ£o informado' }}</p>
+                <p><strong>DescriÃ§Ã£o:</strong> {{ caso.descricao or 'NÃ£o informada' }}</p>
+            </a>
+        {% else %}
+            <p class="empty-state" style="grid-column: 1 / -1;">Nenhum caso vinculado a este investigador.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\index.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestigaÃ§Ã£o Policial â€“ Crimes, mistÃ©rios e suspense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='capa.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+
+<main class="capa">
+  <div class="capa-slab" aria-hidden="true"></div>
+
+  <div class="capa-icon" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/lupa.webp') }}" alt="">
+    <span class="capa-tint"></span>
+    <span class="capa-glass"><i class="capa-sweep"></i></span>
+  </div>
+
+  <header class="capa-top">
+    <a class="capa-logo" href="{{ url_for('home') }}"><i></i>InvestigaÃ§Ã£o Policial</a>
+    <div class="capa-hot">Suporte<b>(0800) 123 45 67</b></div>
+    <div class="capa-auth">
+      {% if session.get('usuario_id') %}
+        <span class="capa-welcome">Bem-vindo, {{ session.get('usuario_nome') }}!</span>
+        <form action="{{ url_for('logout') }}" method="POST">
+          <button class="capa-auth-button" type="submit">Sair</button>
+        </form>
+      {% else %}
+        <a class="capa-auth-button" href="{{ url_for('login') }}">Entrar</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="capa-mid">
+
+    <div>
+      <h1 class="capa-title">Crimes, mistÃ©rios e suspense.</h1>
+      <p class="capa-note">Consulte os casos registrados, conheÃ§a os investigadores e acompanhe <b>cada vestÃ­gio</b> atÃ© virar uma pista.</p>
+      <a class="capa-more" href="{{ url_for('pagina_casos') }}">Ver casos
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+      </a>
+    </div>
+
+    <ul class="capa-menu" aria-label="Principal">
+      <li><a href="{{ url_for('home') }}" aria-current="page">InÃ­cio</a></li>
+      <li><a href="{{ url_for('pagina_casos') }}">Casos</a></li>
+      <li><a href="{{ url_for('pagina_investigadores') }}">Investigadores</a></li>
+      <li><a href="{{ url_for('pagina_suspeitos') }}">Suspeitos</a></li>
+      <li><a href="{{ url_for('pagina_adicionar_informacoes') }}">Adicionar informaÃ§Ãµes</a></li>
+    </ul>
+  </section>
+
+  <footer class="capa-bot">
+    <span></span>
+    <a class="capa-next" href="#sobre">PrÃ³ximo
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+    </a>
+    <a class="capa-link" href="{{ url_for('pagina_adicionar_informacoes') }}">Novo registro</a>
+  </footer>
+</main>
+
+<section class="sobre" id="sobre">
+  <h2 class="sobre-title">Central de InvestigaÃ§Ã£o<br>e Registro de Casos</h2>
+
+  <div class="sobre-grid">
+
+    <article class="sobre-item">
+      <span class="sobre-num">01.</span>
+      <h3>Casos</h3>
+      <p>Consulte todos os casos registrados no sistema, com o tipo de crime, a descriÃ§Ã£o e o andamento de cada investigaÃ§Ã£o.</p>
+      <a class="sobre-link" href="{{ url_for('pagina_casos') }}">Ver mais</a>
+    </article>
+
+    <article class="sobre-item">
+      <span class="sobre-num">02.</span>
+      <h3>Investigadores</h3>
+      <p>ConheÃ§a os investigadores responsÃ¡veis por cada caso e acompanhe quem estÃ¡ Ã  frente de cada apuraÃ§Ã£o.</p>
+      <a class="sobre-link" href="{{ url_for('pagina_investigadores') }}">Ver mais</a>
+    </article>
+
+    <article class="sobre-item">
+      <span class="sobre-num">03.</span>
+      <h3>Suspeitos</h3>
+      <p>Veja os suspeitos ligados aos casos, com as informaÃ§Ãµes e evidÃªncias reunidas durante a investigaÃ§Ã£o.</p>
+      <a class="sobre-link" href="{{ url_for('pagina_suspeitos') }}">Ver mais</a>
+    </article>
+
+  </div>
+</section>
+
+<section class="diferenciais" id="diferenciais">
+  <div class="diferenciais-inner">
+    <h2 class="diferenciais-title">Por que nos escolher</h2>
+    <p class="diferenciais-support">Suporte: (0800) 123 45 67</p>
+
+    <div class="diferenciais-grid">
+
+      <article class="diferenciais-card">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="36" height="52" rx="4"/>
+          <circle cx="32" cy="26" r="9"/>
+          <path d="M23 26h18M32 17c-4 4-4 14 0 18M32 17c4 4 4 14 0 18"/>
+          <path d="M22 46h20"/>
+        </svg>
+        <h3>Casos documentados com precisÃ£o</h3>
+      </article>
+
+      <article class="diferenciais-card">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 20V8h12M44 8h12v12M56 44v12H44M20 56H8V44"/>
+          <path d="M20 40c0-8 4-18 12-18s12 10 12 18"/>
+          <path d="M26 44c0-6 2-12 6-12s6 6 6 12"/>
+          <path d="M32 38v10"/>
+        </svg>
+        <h3>Investigadores treinados e certificados</h3>
+      </article>
+
+      <article class="diferenciais-card">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="20" width="52" height="34" rx="4"/>
+          <circle cx="32" cy="37" r="11"/>
+          <circle cx="32" cy="37" r="5"/>
+          <path d="M24 20l3-8h10l3 8"/>
+        </svg>
+        <h3>EvidÃªncias registradas e protegidas</h3>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\login.html =====
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-box" aria-labelledby="login-title">
+
+            <p class="login-eyebrow">Sistema de investigaÃ§Ã£o policial</p>
+
+            <h1 id="login-title">Acesso restrito</h1>
+
+            <p class="login-description">
+                Entre com suas credenciais autorizadas para continuar.
+            </p>
+
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensagem in mensagens %}
+                    <p class="flash {{ categoria }}" role="alert">
+                        {{ mensagem }}
+                    </p>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <label for="email">E-mail</label>
+
+                <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="nome@exemplo.com"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="senha">Senha</label>
+
+                <input
+                    id="senha"
+                    type="password"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">Entrar</button>
+            </form>
+
+            <p class="login-footer">
+                Acesso exclusivo para usuÃ¡rios autorizados.
+            </p>
+
+        </section>
+    </main>
+</body>
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\mostrar_casos.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestigaÃ§Ã£o Policial â€“ Casos Registrados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+{% include '_datatables_css.html' %}
+</head>
+<body class="site">
+
+{% set ativo = 'casos' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Banco de Dados: <span class="red">Casos Policiais</span></h1>
+
+    {% if casos %}
+    <div class="pdf-bar">
+        <a href="{{ url_for('exportar_pdf_casos') }}" class="btn-export-pdf">Exportar todos os casos em PDF</a>
+    </div>
+    {% endif %}
+
+    {% if casos %}
+        <div class="tabela-dados">
+            <table class="js-datatable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TÃ­tulo</th>
+                        <th>Tipo de Crime</th>
+                        <th>DescriÃ§Ã£o</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for caso in casos %}
+                    <tr>
+                        <td>#{{ caso.id }}</td>
+                        <td><a href="{{ url_for('detalhes_caso', caso_id=caso.id) }}">{{ caso.titulo }}</a></td>
+                        <td>{{ caso.tipo_crime }}</td>
+                        <td><span class="col-desc">{{ caso.descricao }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Nenhum caso registrado no sistema no momento.</p>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar Ã  PÃ¡gina Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+
+</div>
+
+{% include '_datatables_js.html' %}
+
+</body>
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\mostrar_investigadores.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestigaÃ§Ã£o Policial â€“ Investigadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='investigadores.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+
+{% include '_datatables_css.html' %}
+</head>
+<body class="site">
+
+{% set ativo = 'investigadores' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Banco de Dados: <span class="red">Investigadores</span></h1>
+
+    {% if investigadores %}
+    <div class="pdf-bar">
+        <a class="btn-export-pdf" href="{{ url_for('exportar_pdf_investigadores') }}">Exportar todos os investigadores em PDF</a>
+    </div>
+    {% endif %}
+
+    {% if investigadores %}
+        <div class="tabela-dados">
+            <table class="js-datatable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Cargo</th>
+                        <th>MatrÃ­cula</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th class="no-sort">AÃ§Ãµes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in investigadores %}
+                    <tr>
+                        <td><a href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">{{ inv.nome }}</a></td>
+                        <td>{{ inv.cargo or 'â€”' }}</td>
+                        <td>{{ inv.matricula or 'â€”' }}</td>
+                        <td>{{ inv.email or 'â€”' }}</td>
+                        <td>{{ inv.telefone or 'â€”' }}</td>
+                        <td>
+                            <a class="inv-link" href="{{ url_for('detalhes_investigador', investigador_id=inv.id) }}">Ver casos â†’</a>
+                            <a class="btn-export-pdf btn-export-pdf--sm" href="{{ url_for('exportar_pdf_investigador', investigador_id=inv.id) }}">PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Nenhum investigador registrado no sistema no momento.</p>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar Ã  PÃ¡gina Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+</div>
+
+{% include '_datatables_js.html' %}
+
+</body>
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\mostrar_suspeitos.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestigaÃ§Ã£o Policial â€“ Suspeitos Investigados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='suspeitos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+{% include '_datatables_css.html' %}
+</head>
+<body class="site">
+
+{% set ativo = 'suspeitos' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Banco de Dados: <span class="red">Suspeitos</span></h1>
+
+    {% if suspeitos %}
+        <div class="pdf-bar">
+            <a href="{{ url_for('exportar_pdf_suspeitos') }}" class="btn-export-pdf">Exportar todos os suspeitos em PDF</a>
+        </div>
+
+        <div class="tabela-dados">
+            <table class="suspects-table js-datatable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Data de Nascimento</th>
+                        <th>EndereÃ§o</th>
+                        <th>Caso ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for suspeito in suspeitos %}
+                    <tr>
+                        <td>{{ suspeito.nome }}</td>
+                        <td>{{ suspeito.cpf }}</td>
+                        <td>{{ suspeito.data_nascimento }}</td>
+                        <td>{{ suspeito.endereco }}</td>
+                        <td>{{ suspeito.caso_id }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Nenhum suspeito cadastrado no sistema no momento.</p>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar Ã  PÃ¡gina Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+</div>
+
+{% include '_datatables_js.html' %}
+
+</body>
+</html>
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\registrar_caso.html =====
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar Caso | InvestigaÃ§Ã£o Policial</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='registrar_caso.css') }}">
+    <link
+rel="stylesheet"href="{{ url_for('static', filename='site.css') }}">
+
+</head>
+
+<body class="site">
+
+    {% set ativo = 'adicionar' %}
+{% include '_cabecalho.html' %}
+
+<div class="page-back">
+    <a href="{{ url_for('pagina_adicionar_informacoes') }}" class="back-link">
+                Voltar ao painel <span>â†—</span>
+            </a>
+</div>
+
+<main class="page-shell">
+
+        <section class="form-card">
+
+            <div class="form-heading">
+
+                <div class="section-tag">
+                    <i></i>
+                    NOVO REGISTRO
+                    <span>/ CASOS</span>
+                </div>
+
+                <h1>Registrar <em>Caso</em></h1>
+
+                <p>
+                    Preencha as informaÃ§Ãµes iniciais para abrir
+                    um novo registro no sistema de investigaÃ§Ã£o.
+                </p>
+
+            </div>
+
+            <form action="{{ url_for('salvar_caso') }}" method="POST" id="caseForm">
+
+                <div class="form-grid">
+
+                    <div class="field field-full">
+                        <label for="titulo">TÃ­tulo do caso <span>*</span></label>
+
+                        <input
+                            type="text"
+                            id="titulo"
+                            name="titulo"
+                            placeholder="Ex.: Caso 014 â€” Desaparecimento"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="tipo">Tipo de ocorrÃªncia <span>*</span></label>
+
+                        <select id="tipo" name="tipo" required>
+                            <option value="" disabled selected>Selecione o tipo</option>
+                            <option value="Desaparecimento">Desaparecimento</option>
+                            <option value="Furto">Furto</option>
+                            <option value="Roubo">Roubo</option>
+                            <option value="Fraude">Fraude</option>
+                            <option value="HomicÃ­dio">HomicÃ­dio</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="field field-full" id="outroTipoContainer" hidden>
+
+                        <label for="outroTipo">
+                            Especifique a ocorrÃªncia <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="outroTipo"
+                            placeholder="Digite o tipo de ocorrÃªncia..."
+                            maxlength="100"
+                            disabled
+                        >
+
+                    </div>
+
+                    <div class="field">
+                        <label for="data_abertura">Data de abertura <span>*</span></label>
+
+                        <input
+                            type="date"
+                            id="data_abertura"
+                            name="data_abertura"
+                            required
+                        >
+                    </div>
+
+                    <div class="field field-full">
+                        <label for="local">Local da ocorrÃªncia</label>
+
+                        <input
+                            type="text"
+                            id="local"
+                            name="local"
+                            placeholder="Cidade, bairro ou endereÃ§o de referÃªncia"
+                            maxlength="180"
+                        >
+                    </div>
+
+                    <div class="field field-full">
+                        <label for="descricao">DescriÃ§Ã£o inicial <span>*</span></label>
+
+                        <textarea
+                            id="descricao"
+                            name="descricao"
+                            rows="6"
+                            placeholder="Descreva os fatos conhecidos atÃ© o momento..."
+                            maxlength="3000"
+                            required
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Registre somente informaÃ§Ãµes relevantes e verificadas.
+                        </span>
+                    </div>
+
+                    <div class="field">
+                        <label for="status">Status inicial</label>
+
+                        <select id="status" name="status">
+                            <option value="Em andamento" selected>Em andamento</option>
+                            <option value="Em anÃ¡lise">Em anÃ¡lise</option>
+                            <option value="ConcluÃ­do">ConcluÃ­do</option>
+                        </select>
+                    </div>
+
+                    <div class="field field-full">
+                        <label for="investigador_ids">Investigadores responsÃ¡veis</label>
+                        <select id="investigador_ids" name="investigador_ids" multiple size="4">
+                            {% for investigador in investigadores %}
+                                <option value="{{ investigador.id }}">
+                                    {{ investigador.nome }}{% if investigador.cargo %} â€” {{ investigador.cargo }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <span class="field-hint">Segure Ctrl (Windows) ou Command (Mac) para selecionar mais de um.</span>
+                    </div>
+
+                </div>
+
+                <div class="form-notice">
+                    <span class="notice-icon">!</span>
+
+                    <p>
+                        Revise todas as informaÃ§Ãµes antes de registrar.
+                        O caso poderÃ¡ receber novas informaÃ§Ãµes posteriormente.
+                    </p>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    REGISTRAR CASO
+                    <span class="button-arrow">â†’</span>
+                </button>
+
+                <p class="form-message" id="formMessage"></p>
+
+                <div class="form-bottom">
+
+                    <a href="{{ url_for('pagina_adicionar_informacoes') }}" class="return-link">
+                        <span>â†</span>
+                        Voltar para registros
+                    </a>
+
+                    <span class="required-note">
+                        <b>*</b> Campos obrigatÃ³rios
+                    </span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="page-caption">
+            <span>CENTRAL DE INVESTIGAÃ‡Ã•ES Â· 2026</span>
+            <span>ACESSO CONTROLADO <b>â—</b></span>
+        </footer>
+
+    </main>
+
+    <script>
+        const tipoSelect = document.getElementById("tipo");
+        const outroContainer = document.getElementById("outroTipoContainer");
+        const outroInput = document.getElementById("outroTipo");
+        const caseForm = document.getElementById("caseForm");
+
+        tipoSelect.addEventListener("change", function () {
+
+            const selecionouOutro = this.value === "Outro";
+
+            outroContainer.hidden = !selecionouOutro;
+
+            outroInput.disabled = !selecionouOutro;
+            outroInput.required = selecionouOutro;
+
+            if (selecionouOutro) {
+                outroInput.focus();
+            } else {
+                outroInput.value = "";
+            }
+
+        });
+
+        caseForm.addEventListener("submit", function (event) {
+
+            if (tipoSelect.value === "Outro") {
+
+                if (!outroInput.value.trim()) {
+                    event.preventDefault();
+                    outroInput.focus();
+                    outroInput.setCustomValidity("Informe o tipo de ocorrÃªncia.");
+                    outroInput.reportValidity();
+                    return;
+                }
+
+                tipoSelect.disabled = true;
+
+                outroInput.name = "tipo";
+                outroInput.disabled = false;
+            }
+
+        });
+
+        outroInput.addEventListener("input", function () {
+            this.setCustomValidity("");
+        });
+    </script>
+
+</body>
+</html>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\_cabecalho.html =====
+
+<header class="capa-top site-top">
+  <a class="capa-logo" href="{{ url_for('home') }}"><i></i>InvestigaÃ§Ã£o Policial</a>
+
+  <ul class="capa-menu site-menu" aria-label="Principal">
+    <li><a href="{{ url_for('home') }}" {% if ativo == 'inicio' %}aria-current="page"{% endif %}>InÃ­cio</a></li>
+    <li><a href="{{ url_for('pagina_casos') }}" {% if ativo == 'casos' %}aria-current="page"{% endif %}>Casos</a></li>
+    <li><a href="{{ url_for('pagina_investigadores') }}" {% if ativo == 'investigadores' %}aria-current="page"{% endif %}>Investigadores</a></li>
+    <li><a href="{{ url_for('pagina_suspeitos') }}" {% if ativo == 'suspeitos' %}aria-current="page"{% endif %}>Suspeitos</a></li>
+    <li><a href="{{ url_for('pagina_adicionar_informacoes') }}" {% if ativo == 'adicionar' %}aria-current="page"{% endif %}>Adicionar informaÃ§Ãµes</a></li>
+  </ul>
+
+  <div class="capa-hot">Suporte<b>(0800) 123 45 67</b></div>
+</header>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+  {% if mensagens %}
+  <div class="aviso-site" role="status" aria-live="polite">
+    {% for categoria, texto in mensagens %}
+      <p class="aviso aviso-{{ categoria }}">{{ texto }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\_datatables_css.html =====
+
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='datatable.css') }}">
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\_datatables_js.html =====
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+<script src="{{ url_for('static', filename='datatable.js') }}"></script>
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\templates\_investigador.html =====
+
+{% macro iniciais(nome) -%}
+{%- set partes = (nome or '?').split() -%}
+{%- if partes|length > 1 -%}{{ (partes[0][0] ~ partes[-1][0])|upper }}{%- else -%}{{ (partes[0][0] if partes else '?')|upper }}{%- endif -%}
+{%- endmacro %}
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\app.py =====
+
+import os
+import re
+from datetime import date
+import calendar
+import psycopg2
+import psycopg2.extras
+from create_pdf import criar_pdf, criar_pdf_caso, criar_pdf_investigador, criar_pdf_registro
+from flask import Flask, flash, redirect, render_template, request, send_file, send_from_directory, url_for, session
+from werkzeug.security import check_password_hash
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+app = Flask(__name__)
+
+
+app.secret_key = os.getenv("SECRET_KEY")
+if not app.secret_key:
+    if os.getenv("VERCEL"):
+        raise RuntimeError("Configure SECRET_KEY nas variÃ¡veis de ambiente da Vercel.")
+    app.secret_key = "chave-apenas-para-desenvolvimento-local"
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL"))
+)
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+
+def resumo(erro):
+    linhas = str(erro).strip().splitlines()
+    return linhas[0] if linhas else type(erro).__name__
+
+
+def conectar():
+    if not DATABASE_URL:
+        flash("DATABASE_URL nÃ£o foi encontrada.", "erro")
+        return None
+    try:
+        return psycopg2.connect(DATABASE_URL, connect_timeout=10)
+    except Exception as erro:
+        print("Erro ao conectar ao banco:", erro)
+        flash(f"Erro ao conectar ao banco de dados: {resumo(erro)}", "erro")
+        return None
+
+def validar_cpf(cpf):
+    cpf = re.sub(r"\D", "", cpf or "")
+
+    if len(cpf) != 11:
+        return False
+
+    if cpf == cpf[0] * 11:
+        return False
+
+
+    soma = sum(
+        int(cpf[i]) * (10 - i)
+        for i in range(9)
+    )
+
+    resto = (soma * 10) % 11
+    digito1 = 0 if resto == 10 else resto
+
+    if digito1 != int(cpf[9]):
+        return False
+
+
+    soma = sum(
+        int(cpf[i]) * (11 - i)
+        for i in range(10)
+    )
+
+    resto = (soma * 10) % 11
+    digito2 = 0 if resto == 10 else resto
+
+    if digito2 != int(cpf[10]):
+        return False
+
+    return True
+
+
+def validar_data_nascimento(data_texto):
+    try:
+        nascimento = date.fromisoformat(data_texto)
+    except (ValueError, TypeError):
+        return False
+
+    hoje = date.today()
+
+
+    if nascimento > hoje:
+        return False
+
+
+    ano_limite = hoje.year - 120
+    mes_limite = hoje.month
+    dia_limite = min(
+        hoje.day,
+        calendar.monthrange(ano_limite, hoje.month)[1]
+    )
+
+    data_limite = date(ano_limite, mes_limite, dia_limite)
+
+    if nascimento < data_limite:
+        return False
+
+    return True
+
+def consultar(sql, params=()):
+    con = conectar()
+    if not con:
+        return []
+    try:
+        with con.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(sql, params)
+            return cur.fetchall()
+    except Exception as erro:
+        print("ERRO NA CONSULTA:", erro)
+        flash(f"Erro ao consultar o banco de dados: {resumo(erro)}", "erro")
+        return []
+    finally:
+        con.close()
+
+
+def executar(sql, params=()):
+    con = conectar()
+    if not con:
+        return False
+
+    try:
+        with con.cursor() as cur:
+            cur.execute(sql, params)
+
+        con.commit()
+        return True
+
+    except psycopg2.errors.ForeignKeyViolation:
+        con.rollback()
+        print("Erro: chave estrangeira invÃ¡lida.")
+        flash(
+            "NÃ£o foi possÃ­vel cadastrar! O caso informado nÃ£o existe. Verifique o ID.",
+            "erro"
+        )
+        return False
+
+    except Exception as erro:
+        con.rollback()
+        print("Erro no banco:", erro)
+        flash(
+            f"Erro ao gravar no banco de dados: {resumo(erro)}",
+            "erro"
+        )
+        return False
+
+    finally:
+        con.close()
+
+
+def campo(nome):
+    valor = (request.form.get(nome) or "").strip()
+    return valor or None
+
+
+def avisar(ok, texto):
+    if ok:
+        flash(texto, "ok")
+
+
+def ids_investigadores_form():
+    """LÃª os investigadores marcados no formulÃ¡rio (campo "investigador_ids").
+
+    Retorna uma lista de ids inteiros, sem repetiÃ§Ã£o e na ordem recebida.
+    Lista vazia Ã© vÃ¡lida (caso sem equipe). Retorna None se algum valor for invÃ¡lido.
+    """
+    ids = []
+    for valor in request.form.getlist("investigador_ids"):
+        valor = (valor or "").strip()
+        if not re.fullmatch(r"[0-9]+", valor):
+            return None
+        numero = int(valor)
+        if not 0 < numero <= 9223372036854775807:
+            return None
+        if numero not in ids:
+            ids.append(numero)
+    return ids
+
+
+def salvar_vinculos_investigadores(con, caso_id, investigador_ids):
+    """Substitui a equipe do caso pelos investigadores informados.
+
+    NÃ£o faz commit nem rollback: quem chama controla a transaÃ§Ã£o, assim o caso
+    e a equipe sÃ£o gravados juntos (ou nenhum dos dois).
+    Levanta ValueError se algum investigador nÃ£o existir.
+    """
+    with con.cursor() as cur:
+        if investigador_ids:
+            cur.execute(
+                "SELECT id FROM investigadores WHERE id = ANY(%s)",
+                (investigador_ids,)
+            )
+            existentes = {linha[0] for linha in cur.fetchall()}
+            if existentes != set(investigador_ids):
+                raise ValueError(
+                    "Um ou mais investigadores selecionados nÃ£o existem."
+                )
+
+        cur.execute(
+            "DELETE FROM caso_investigadores WHERE caso_id = %s",
+            (caso_id,)
+        )
+        for investigador_id in investigador_ids:
+            cur.execute(
+                """
+                INSERT INTO caso_investigadores (caso_id, investigador_id)
+                VALUES (%s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (caso_id, investigador_id)
+            )
+
+
+_equipe_pronta = False
+
+
+def garantir_tabelas_equipe():
+    """Cria a tabela da equipe (e as colunas usadas pelos investigadores) se faltarem.
+
+    Roda uma vez por processo. Assim a equipe funciona mesmo que o schema.sql
+    mais novo ainda nÃ£o tenha sido executado no banco.
+    """
+    global _equipe_pronta
+    if _equipe_pronta or not DATABASE_URL:
+        return
+    try:
+        con = psycopg2.connect(DATABASE_URL, connect_timeout=10)
+    except Exception as erro:
+        print("NÃ£o foi possÃ­vel preparar as tabelas da equipe:", erro)
+        return
+    try:
+        with con.cursor() as cur:
+            cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS matricula TEXT")
+            cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS telefone TEXT")
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS caso_investigadores (
+                    caso_id BIGINT NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+                    investigador_id BIGINT NOT NULL REFERENCES investigadores(id) ON DELETE CASCADE,
+                    PRIMARY KEY (caso_id, investigador_id)
+                )
+                """
+            )
+            cur.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_caso_investigadores_investigador_id
+                ON caso_investigadores (investigador_id)
+                """
+            )
+        con.commit()
+        _equipe_pronta = True
+    except Exception as erro:
+        con.rollback()
+        print("NÃ£o foi possÃ­vel preparar as tabelas da equipe:", erro)
+    finally:
+        con.close()
+
+
+def buscar_equipe(caso_id):
+    """Investigadores que trabalham no caso, em ordem alfabÃ©tica."""
+    return consultar(
+        """
+        SELECT i.*
+        FROM investigadores i
+        JOIN caso_investigadores ci ON ci.investigador_id = i.id
+        WHERE ci.caso_id = %s
+        ORDER BY i.nome
+        """,
+        (caso_id,)
+    )
+
+
+@app.before_request
+def proteger_paginas():
+    paginas_publicas = {"home", "login", "arquivos_js", "static"}
+
+    if request.endpoint is None or request.endpoint in paginas_publicas:
+        return
+
+    if "usuario_id" not in session:
+        flash("FaÃ§a login para acessar essa pÃ¡gina.", "erro")
+        return redirect(url_for("login"))
+
+    garantir_tabelas_equipe()
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if "usuario_id" in session:
+        return redirect(url_for("pagina_casos"))
+
+    if request.method == "POST":
+        email = (request.form.get("email") or "").strip().lower()
+        senha = request.form.get("senha") or ""
+
+        if not email or not senha:
+            flash("Informe o e-mail e a senha.", "erro")
+            return redirect(url_for("login"))
+
+        usuarios = consultar(
+            """
+            SELECT id, nome, email, senha_hash
+            FROM usuarios
+            WHERE LOWER(email) = %s
+            """,
+            (email,)
+        )
+
+        if not usuarios:
+            flash("E-mail ou senha incorretos.", "erro")
+            return redirect(url_for("login"))
+
+        usuario = usuarios[0]
+
+        if not check_password_hash(usuario["senha_hash"], senha):
+            flash("E-mail ou senha incorretos.", "erro")
+            return redirect(url_for("login"))
+
+        session.clear()
+        session["usuario_id"] = usuario["id"]
+        session["usuario_nome"] = usuario["nome"]
+
+        flash("Login realizado com sucesso!", "ok")
+        return redirect(url_for("pagina_casos"))
+
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("VocÃª saiu da sua conta.", "ok")
+    return redirect(url_for("home"))
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/casos")
+def pagina_casos():
+    return render_template(
+        "mostrar_casos.html",
+        casos=consultar("SELECT * FROM casos ORDER BY id")
+    )
+
+
+@app.route("/caso/<int:caso_id>")
+def detalhes_caso(caso_id):
+    caso = consultar(
+        "SELECT * FROM casos WHERE id = %s",
+        (caso_id,)
+    )
+
+    if not caso:
+        return "Caso nÃ£o encontrado", 404
+
+    equipe = buscar_equipe(caso_id)
+    investigadores_vinculados_ids = [item["id"] for item in equipe]
+
+    return render_template(
+        "detalhes_caso.html",
+        caso=caso[0],
+        suspeitos=consultar(
+            "SELECT * FROM suspeitos WHERE caso_id = %s",
+            (caso_id,)
+        ),
+        evidencias=consultar(
+            "SELECT * FROM evidencias WHERE caso_id = %s",
+            (caso_id,)
+        ),
+        testemunhas=consultar(
+            "SELECT * FROM testemunhas WHERE caso_id = %s",
+            (caso_id,)
+        ),
+        investigadores=consultar(
+            "SELECT * FROM investigadores ORDER BY nome"
+        ),
+        investigadores_vinculados_ids=investigadores_vinculados_ids,
+        equipe=equipe
+    )
+
+@app.route("/investigador/<int:investigador_id>")
+def detalhes_investigador(investigador_id):
+    investigador = consultar(
+        "SELECT * FROM investigadores WHERE id = %s",
+        (investigador_id,)
+    )
+    if not investigador:
+        return "Investigador nÃ£o encontrado", 404
+
+    casos = consultar(
+        """
+        SELECT c.*
+        FROM casos c
+        JOIN caso_investigadores ci ON ci.caso_id = c.id
+        WHERE ci.investigador_id = %s
+        ORDER BY c.id
+        """,
+        (investigador_id,)
+    )
+    return render_template(
+        "detalhes_investigador.html",
+        investigador=investigador[0],
+        casos=casos
+    )
+
+
+@app.route("/caso/<int:caso_id>/equipe", methods=["POST"])
+def salvar_equipe_caso(caso_id):
+    investigador_ids = ids_investigadores_form()
+    if investigador_ids is None:
+        flash("A seleÃ§Ã£o de investigadores Ã© invÃ¡lida.", "erro")
+        return redirect(url_for("detalhes_caso", caso_id=caso_id))
+
+    con = conectar()
+    if not con:
+        return redirect(url_for("detalhes_caso", caso_id=caso_id))
+
+    try:
+        with con.cursor() as cur:
+            cur.execute("SELECT id FROM casos WHERE id = %s", (caso_id,))
+            if not cur.fetchone():
+                con.rollback()
+                return "Caso nÃ£o encontrado", 404
+
+        salvar_vinculos_investigadores(con, caso_id, investigador_ids)
+        con.commit()
+
+
+        with con.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM caso_investigadores WHERE caso_id = %s",
+                (caso_id,)
+            )
+            gravados = cur.fetchone()[0]
+
+        if gravados != len(investigador_ids):
+            flash("A equipe foi enviada, mas nÃ£o foi possÃ­vel confirmar a gravaÃ§Ã£o.", "erro")
+        elif gravados == 0:
+            flash("Equipe removida: o caso estÃ¡ sem investigadores.", "ok")
+        elif gravados == 1:
+            flash("Equipe salva: 1 investigador no caso.", "ok")
+        else:
+            flash(f"Equipe salva: {gravados} investigadores no caso.", "ok")
+    except ValueError as erro:
+        con.rollback()
+        flash(str(erro), "erro")
+    except Exception as erro:
+        con.rollback()
+        print("Erro ao atualizar equipe do caso:", erro)
+        flash(f"Erro ao atualizar a equipe: {resumo(erro)}", "erro")
+    finally:
+        con.close()
+
+    return redirect(url_for("detalhes_caso", caso_id=caso_id))
+
+
+@app.route("/investigadores")
+def pagina_investigadores():
+    return render_template(
+        "mostrar_investigadores.html",
+        investigadores=consultar("SELECT * FROM investigadores ORDER BY id")
+    )
+
+
+@app.route("/suspeitos")
+def pagina_suspeitos():
+    return render_template(
+        "mostrar_suspeitos.html",
+        suspeitos=consultar("SELECT * FROM suspeitos ORDER BY id")
+    )
+
+
+@app.route("/adicionar-informacoes")
+def pagina_adicionar_informacoes():
+    return render_template("adicionar_informacoes.html")
+
+
+@app.route("/registrar-caso")
+def pagina_registrar_caso():
+    return render_template(
+        "registrar_caso.html",
+        investigadores=consultar("SELECT * FROM investigadores ORDER BY nome")
+    )
+
+
+@app.route("/novo-suspeito")
+def pagina_novo_suspeito():
+    return render_template("cadastrar_suspeito.html")
+
+
+@app.route("/nova-evidencia")
+def pagina_nova_evidencia():
+    return render_template("adicionar_evidencia.html")
+
+
+@app.route("/nova-testemunha")
+def pagina_nova_testemunha():
+    return render_template("cadastrar_testemunha.html")
+
+
+@app.route("/salvar-caso", methods=["POST"])
+def salvar_caso():
+    investigador_ids = ids_investigadores_form()
+    if investigador_ids is None:
+        flash("A seleÃ§Ã£o de investigadores Ã© invÃ¡lida.", "erro")
+        return redirect(url_for("pagina_registrar_caso"))
+
+    con = conectar()
+    if not con:
+        return redirect(url_for("pagina_registrar_caso"))
+
+    try:
+        with con.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO casos (titulo, tipo_crime, descricao)
+                VALUES (%s, %s, %s)
+                RETURNING id
+                """,
+                (campo("titulo"), campo("tipo"), campo("descricao"))
+            )
+            caso_id = cur.fetchone()[0]
+        salvar_vinculos_investigadores(con, caso_id, investigador_ids)
+        con.commit()
+        flash("Caso registrado com sucesso.", "ok")
+    except ValueError as erro:
+        con.rollback()
+        flash(str(erro), "erro")
+    except Exception as erro:
+        con.rollback()
+        print("Erro ao registrar caso:", erro)
+        flash(f"Erro ao gravar no banco de dados: {resumo(erro)}", "erro")
+    finally:
+        con.close()
+
+    return redirect(url_for("pagina_casos"))
+
+
+@app.route("/salvar-suspeito", methods=["POST"])
+def salvar_suspeito():
+
+    nome = campo("nome")
+    cpf = campo("cpf")
+    nascimento = campo("nascimento")
+    endereco = campo("endereco")
+    caso_id = campo("caso_id")
+
+
+    if not validar_cpf(cpf):
+        flash("CPF invÃ¡lido! Digite um CPF com dÃ­gitos verificadores vÃ¡lidos.", "erro")
+        return redirect(url_for("pagina_novo_suspeito"))
+
+
+    if not validar_data_nascimento(nascimento):
+        flash(
+            "Data de nascimento invÃ¡lida! Informe uma data entre hoje e 120 anos atrÃ¡s.",
+            "erro"
+        )
+        return redirect(url_for("pagina_novo_suspeito"))
+
+
+    ok = executar(
+        """
+        INSERT INTO suspeitos
+        (nome, cpf, data_nascimento, endereco, caso_id)
+        VALUES (%s, %s, %s, %s, %s)
+        """,
+        (
+            nome,
+            re.sub(r"\D", "", cpf),
+            nascimento,
+            endereco,
+            caso_id
+        )
+    )
+
+    avisar(ok, "Suspeito cadastrado com sucesso.")
+
+    if ok:
+        return redirect(url_for("pagina_suspeitos"))
+
+    return redirect(url_for("pagina_novo_suspeito"))
+
+
+@app.route("/salvar-evidencia", methods=["POST"])
+def salvar_evidencia():
+    ok = executar(
+        "INSERT INTO evidencias (descricao, tipo, local_encontrada, data_coleta, caso_id) VALUES (%s, %s, %s, %s, %s)",
+        (
+            campo("descricao"),
+            campo("tipo"),
+            campo("local_encontrada"),
+            campo("data_coleta"),
+            campo("caso_id")
+        )
+    )
+    avisar(ok, "EvidÃªncia adicionada com sucesso.")
+    return redirect(url_for("pagina_adicionar_informacoes"))
+
+
+@app.route("/salvar-testemunha", methods=["POST"])
+def salvar_testemunha():
+    ok = executar(
+        "INSERT INTO testemunhas (nome, telefone, endereco, depoimento, caso_id) VALUES (%s, %s, %s, %s, %s)",
+        (
+            campo("nome"),
+            campo("telefone"),
+            campo("endereco"),
+            campo("depoimento"),
+            campo("caso_id")
+        )
+    )
+    avisar(ok, "Testemunha cadastrada com sucesso.")
+    return redirect(url_for("pagina_adicionar_informacoes"))
+
+
+@app.route("/exportar-pdf-caso/<int:caso_id>")
+def exportar_pdf_caso(caso_id):
+    caso = consultar(
+        "SELECT * FROM casos WHERE id = %s",
+        (caso_id,)
+    )
+
+    if not caso:
+        return "Caso nÃ£o encontrado", 404
+
+    caso = caso[0]
+
+    suspeitos = consultar(
+        "SELECT * FROM suspeitos WHERE caso_id = %s",
+        (caso_id,)
+    )
+
+    evidencias = consultar(
+        "SELECT * FROM evidencias WHERE caso_id = %s",
+        (caso_id,)
+    )
+
+    testemunhas = consultar(
+        "SELECT * FROM testemunhas WHERE caso_id = %s",
+        (caso_id,)
+    )
+
+    arquivo = criar_pdf_caso(
+        caso,
+        suspeitos,
+        evidencias,
+        testemunhas,
+        equipe=buscar_equipe(caso_id)
+    )
+
+    return send_file(
+        arquivo,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"caso_{caso_id}.pdf"
+    )
+
+
+@app.route("/exportar-pdf-investigador/<int:investigador_id>")
+def exportar_pdf_investigador(investigador_id):
+    investigador = consultar(
+        "SELECT * FROM investigadores WHERE id = %s",
+        (investigador_id,)
+    )
+    if not investigador:
+        return "Investigador nÃ£o encontrado", 404
+
+    casos = consultar(
+        """
+        SELECT c.*
+        FROM casos c
+        JOIN caso_investigadores ci ON ci.caso_id = c.id
+        WHERE ci.investigador_id = %s
+        ORDER BY c.id
+        """,
+        (investigador_id,)
+    )
+    arquivo = criar_pdf_investigador(investigador[0], casos)
+    return send_file(
+        arquivo,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"investigador_{investigador_id}.pdf"
+    )
+
+
+@app.route("/exportar-pdf-suspeitos")
+def exportar_pdf_suspeitos():
+    dados = consultar("SELECT * FROM suspeitos ORDER BY id")
+    arquivo = criar_pdf_registro(
+        "Relatorio de Suspeitos",
+        dados,
+        [("ID", "id"), ("Nome", "nome"), ("CPF", "cpf"),
+         ("Data de nascimento", "data_nascimento"), ("Endereco", "endereco"),
+         ("Caso ID", "caso_id")]
+    )
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_suspeitos.pdf")
+
+
+@app.route("/exportar-pdf-suspeito/<int:registro_id>")
+def exportar_pdf_suspeito(registro_id):
+    dados = consultar("SELECT * FROM suspeitos WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Suspeito nao encontrado", 404
+    arquivo = criar_pdf_registro("Ficha do Suspeito", dados,
+        [("ID", "id"), ("Nome", "nome"), ("CPF", "cpf"),
+         ("Data de nascimento", "data_nascimento"), ("Endereco", "endereco"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"suspeito_{registro_id}.pdf")
+
+
+@app.route("/exportar-pdf-casos")
+def exportar_pdf_casos():
+    dados = consultar("SELECT * FROM casos ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Casos", dados,
+        [("ID", "id"), ("Titulo", "titulo"), ("Tipo de crime", "tipo_crime"),
+         ("Descricao", "descricao")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_casos.pdf")
+
+
+@app.route("/exportar-pdf-investigadores")
+def exportar_pdf_investigadores():
+    dados = consultar("SELECT * FROM investigadores ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Investigadores", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Matricula", "matricula"),
+         ("Cargo", "cargo"), ("Telefone", "telefone"), ("Email", "email")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_investigadores.pdf")
+
+
+@app.route("/exportar-pdf-evidencias")
+def exportar_pdf_evidencias():
+    dados = consultar("SELECT * FROM evidencias ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Evidencias", dados,
+        [("ID", "id"), ("Descricao", "descricao"), ("Tipo", "tipo"),
+         ("Local encontrada", "local_encontrada"), ("Data da coleta", "data_coleta"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_evidencias.pdf")
+
+
+@app.route("/exportar-pdf-testemunhas")
+def exportar_pdf_testemunhas():
+    dados = consultar("SELECT * FROM testemunhas ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Testemunhas", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Telefone", "telefone"),
+         ("Endereco", "endereco"), ("Depoimento", "depoimento"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_testemunhas.pdf")
+
+
+@app.route("/exportar-pdf-evidencia/<int:registro_id>")
+def exportar_pdf_evidencia(registro_id):
+    dados = consultar("SELECT * FROM evidencias WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Evidencia nao encontrada", 404
+    arquivo = criar_pdf_registro("Ficha da Evidencia", dados,
+        [("ID", "id"), ("Descricao", "descricao"), ("Tipo", "tipo"),
+         ("Local encontrada", "local_encontrada"), ("Data da coleta", "data_coleta"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"evidencia_{registro_id}.pdf")
+
+
+@app.route("/exportar-pdf-testemunha/<int:registro_id>")
+def exportar_pdf_testemunha(registro_id):
+    dados = consultar("SELECT * FROM testemunhas WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Testemunha nao encontrada", 404
+    arquivo = criar_pdf_registro("Ficha da Testemunha", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Telefone", "telefone"),
+         ("Endereco", "endereco"), ("Depoimento", "depoimento"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"testemunha_{registro_id}.pdf")
+
+
+@app.route("/js/<path:nome>")
+def arquivos_js(nome):
+    return send_from_directory(
+        os.path.join(app.root_path, "js"),
+        nome
+    )
+
+
+@app.route("/novo-investigador")
+def pagina_novo_investigador():
+    return render_template("cadastrar_investigador.html")
+
+
+@app.route("/salvar-investigador", methods=["POST"])
+def salvar_investigador():
+    nome = campo("nome")
+    matricula = campo("matricula")
+    cargo = campo("cargo")
+    telefone = campo("telefone")
+    email = campo("email")
+
+    if not all([nome, matricula, cargo, telefone, email]):
+        flash("Preencha todos os campos obrigatÃ³rios.", "erro")
+        return redirect(url_for("pagina_novo_investigador"))
+
+    ok = executar(
+        """
+        INSERT INTO investigadores
+        (nome, matricula, cargo, telefone, email)
+        VALUES (%s, %s, %s, %s, %s)
+        """,
+        (nome, matricula, cargo, telefone, email)
+    )
+
+    avisar(ok, "Investigador cadastrado com sucesso.")
+
+    if ok:
+        return redirect(url_for("pagina_investigadores"))
+
+    return redirect(url_for("pagina_novo_investigador"))
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\create_pdf.py =====
+
+from fpdf import FPDF
+from io import BytesIO
+
+
+def criar_pdf(nomes):
+    pdf = FPDF(
+        orientation="P",
+        unit="mm",
+        format="A4",
+    )
+    pdf.add_page()
+
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(
+        w=0,
+        h=15,
+        text="Relatorio de Nomes",
+        align="C",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.ln(5)
+
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(
+        w=0,
+        h=10,
+        text=f"Quantidade de registros: {len(nomes)}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.ln(5)
+
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_fill_color(220, 230, 241)
+
+    pdf.cell(w=20, h=10, text="ID", border=1, align="C", fill=True)
+    pdf.cell(
+        w=0,
+        h=10,
+        text="Nome",
+        border=1,
+        align="C",
+        fill=True,
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+
+    for indice, nome in enumerate(nomes, start=1):
+        pdf.cell(w=20, h=9, text=str(indice), border=1, align="C")
+        pdf.cell(
+            w=0,
+            h=9,
+            text=nome,
+            border=1,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    return BytesIO(pdf.output())
+
+
+def criar_pdf_caso(caso, suspeitos, evidencias, testemunhas, equipe=None):
+    pdf = FPDF(
+        orientation="P",
+        unit="mm",
+        format="A4",
+    )
+    pdf.add_page()
+
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.cell(
+        w=0,
+        h=12,
+        text=f"Caso #{caso['id']}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(
+        w=0,
+        h=12,
+        text=caso["titulo"] or "Sem titulo",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.ln(5)
+
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(
+        w=0,
+        h=8,
+        text="Tipo de crime:",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.set_font("Helvetica", size=11)
+    pdf.multi_cell(
+        w=0,
+        h=8,
+        text=caso["tipo_crime"] or "Nao informado",
+    )
+
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(
+        w=0,
+        h=8,
+        text="Descricao:",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.set_font("Helvetica", size=11)
+    pdf.multi_cell(
+        w=0,
+        h=8,
+        text=caso["descricao"] or "Nao informado",
+    )
+
+    pdf.ln(8)
+
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.cell(
+        w=0,
+        h=10,
+        text="00. Equipe do caso",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+
+    def texto_seguro(valor):
+
+        return str(valor).encode("latin-1", "replace").decode("latin-1")
+
+    if equipe:
+        for investigador in equipe:
+            linha = investigador["nome"] or "Nao informado"
+            if investigador.get("cargo"):
+                linha += f" - {investigador['cargo']}"
+            pdf.multi_cell(
+                w=0,
+                h=8,
+                text=texto_seguro(linha),
+                border=1,
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
+    else:
+        pdf.cell(
+            w=0,
+            h=8,
+            text="Nenhum investigador vinculado.",
+            border=1,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    pdf.ln(6)
+
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.cell(
+        w=0,
+        h=10,
+        text="01. Suspeitos",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+
+    if suspeitos:
+        for suspeito in suspeitos:
+            pdf.multi_cell(
+                w=0,
+                h=8,
+                text=suspeito["nome"] or "Nao informado",
+                border=1,
+            )
+    else:
+        pdf.cell(
+            w=0,
+            h=8,
+            text="Nenhum suspeito registrado.",
+            border=1,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    pdf.ln(6)
+
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.cell(
+        w=0,
+        h=10,
+        text="02. Evidencias",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+
+    if evidencias:
+        for evidencia in evidencias:
+            pdf.multi_cell(
+                w=0,
+                h=8,
+                text=evidencia["descricao"] or "Nao informado",
+                border=1,
+            )
+    else:
+        pdf.cell(
+            w=0,
+            h=8,
+            text="Nenhuma evidencia registrada.",
+            border=1,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    pdf.ln(6)
+
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.cell(
+        w=0,
+        h=10,
+        text="03. Testemunhas",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+
+    if testemunhas:
+        for testemunha in testemunhas:
+            pdf.multi_cell(
+                w=0,
+                h=8,
+                text=testemunha["nome"] or "Nao informado",
+                border=1,
+            )
+    else:
+        pdf.cell(
+            w=0,
+            h=8,
+            text="Nenhuma testemunha registrada.",
+            border=1,
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    return BytesIO(pdf.output())
+
+
+def criar_pdf_investigador(investigador, casos):
+    pdf = FPDF(
+        orientation="P",
+        unit="mm",
+        format="A4",
+    )
+    pdf.add_page()
+
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(
+        w=0,
+        h=12,
+        text="Relatorio do Investigador",
+        align="C",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.ln(5)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.multi_cell(
+        w=0,
+        h=8,
+        text=investigador["nome"] or "Sem nome",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    pdf.set_font("Helvetica", size=11)
+    pdf.multi_cell(
+        w=0,
+        h=7,
+        text=f"Matricula: {investigador.get('matricula') or 'Nao informada'}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.multi_cell(
+        w=0,
+        h=7,
+        text=f"Cargo: {investigador.get('cargo') or 'Nao informado'}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.multi_cell(
+        w=0,
+        h=7,
+        text=f"Telefone: {investigador.get('telefone') or 'Nao informado'}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.multi_cell(
+        w=0,
+        h=7,
+        text=f"Email: {investigador.get('email') or 'Nao informado'}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.ln(5)
+
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(
+        w=0,
+        h=10,
+        text=f"Casos trabalhados: {len(casos)}",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+
+    if casos:
+        for caso in casos:
+            pdf.set_font("Helvetica", "B", 11)
+            pdf.multi_cell(
+                w=0,
+                h=8,
+                text=f"Caso #{caso['id']} - {caso['titulo'] or 'Sem titulo'}",
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
+            pdf.set_font("Helvetica", size=10)
+            pdf.multi_cell(
+                w=0,
+                h=7,
+                text=f"Tipo de crime: {caso['tipo_crime'] or 'Nao informado'}",
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
+            pdf.multi_cell(
+                w=0,
+                h=7,
+                text=f"Descricao: {caso['descricao'] or 'Nao informada'}",
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
+            pdf.ln(3)
+    else:
+        pdf.set_font("Helvetica", size=11)
+        pdf.multi_cell(
+            w=0,
+            h=8,
+            text="Nenhum caso vinculado a este investigador.",
+            new_x="LMARGIN",
+            new_y="NEXT",
+        )
+
+    return BytesIO(pdf.output())
+
+def criar_pdf_registro(titulo, registros, campos):
+    """Gera um PDF simples com os campos informados de um ou mais registros."""
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+
+    def texto_seguro(valor):
+        texto = "NÃ£o informado" if valor is None or valor == "" else str(valor)
+        return texto.encode("latin-1", "replace").decode("latin-1")
+
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.multi_cell(0, 11, texto_seguro(titulo), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
+    pdf.set_font("Helvetica", size=11)
+    pdf.cell(0, 8, f"Quantidade de registros: {len(registros)}", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
+    if not registros:
+        pdf.multi_cell(0, 8, "Nenhum registro encontrado.", new_x="LMARGIN", new_y="NEXT")
+    else:
+        for indice, registro in enumerate(registros, start=1):
+            if pdf.get_y() > 255:
+                pdf.add_page()
+            pdf.set_font("Helvetica", "B", 13)
+            pdf.multi_cell(0, 9, f"Registro {indice}", border=1, new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font("Helvetica", size=10)
+            for rotulo, chave in campos:
+                valor = texto_seguro(registro.get(chave))
+                pdf.multi_cell(0, 7, f"{rotulo}: {valor}", border="LR", new_x="LMARGIN", new_y="NEXT")
+            pdf.cell(0, 2, "", border="B", new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(4)
+
+    return BytesIO(pdf.output())
+
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\criar_usuario.py =====
+
+import os
+import getpass
+import psycopg2
+from werkzeug.security import generate_password_hash
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    print("Erro: DATABASE_URL nÃ£o foi encontrada.")
+    raise SystemExit
+
+nome = input("Nome do usuÃ¡rio: ").strip()
+email = input("E-mail autorizado: ").strip().lower()
+senha = getpass.getpass("Senha: ")
+confirmacao = getpass.getpass("Confirme a senha: ")
+
+if not nome or not email or not senha:
+    print("Preencha todos os campos.")
+    raise SystemExit
+
+if senha != confirmacao:
+    print("As senhas nÃ£o coincidem.")
+    raise SystemExit
+
+if len(senha) < 8:
+    print("A senha deve ter pelo menos 8 caracteres.")
+    raise SystemExit
+
+senha_hash = generate_password_hash(senha)
+
+try:
+    conexao = psycopg2.connect(DATABASE_URL)
+
+    with conexao:
+        with conexao.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO usuarios (nome, email, senha_hash)
+                VALUES (%s, %s, %s)
+                """,
+                (nome, email, senha_hash)
+            )
+
+    conexao.close()
+    print("UsuÃ¡rio autorizado criado com sucesso!")
+
+except psycopg2.errors.UniqueViolation:
+    print("Esse e-mail jÃ¡ estÃ¡ cadastrado.")
+
+except Exception as erro:
+    print("Erro ao criar usuÃ¡rio:", erro)
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\requirements.txt =====
+
+Flask
+psycopg2-binary
+python-dotenv
+fpdf2
+reportlab
+
+===== ARQUIVO: C:\Users\calie\Documents\Projeto - Senai\investigacao-policial-vscode\schema.sql =====
+
+CREATE TABLE IF NOT EXISTS casos (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    titulo TEXT,
+    tipo_crime TEXT,
+    descricao TEXT
+);
+
+CREATE TABLE IF NOT EXISTS investigadores (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nome TEXT,
+    matricula TEXT,
+    cargo TEXT,
+    telefone TEXT,
+    email TEXT
+);
+
+-- Para bancos criados antes de matricula/telefone existirem:
+ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS matricula TEXT;
+ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS telefone TEXT;
+
+CREATE TABLE IF NOT EXISTS caso_investigadores (
+    caso_id BIGINT NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+    investigador_id BIGINT NOT NULL REFERENCES investigadores(id) ON DELETE CASCADE,
+    PRIMARY KEY (caso_id, investigador_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_caso_investigadores_investigador_id
+    ON caso_investigadores (investigador_id);
+
+CREATE TABLE IF NOT EXISTS suspeitos (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nome TEXT,
+    cpf TEXT,
+    data_nascimento DATE,
+    endereco TEXT,
+    caso_id BIGINT REFERENCES casos(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS evidencias (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    descricao TEXT,
+    tipo TEXT,
+    local_encontrada TEXT,
+    data_coleta DATE,
+    caso_id BIGINT REFERENCES casos(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS testemunhas (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nome TEXT,
+    telefone TEXT,
+    endereco TEXT,
+    depoimento TEXT,
+    caso_id BIGINT REFERENCES casos(id) ON DELETE SET NULL
+);
+

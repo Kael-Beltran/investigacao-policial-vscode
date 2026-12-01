@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ evidencia.id|codigo_evidencia }} — Evidência | Investigação Policial</title>
+  {% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dossie.css') }}">
+</head>
+<body class="site">
+
+  {% set ativo = 'evidencias' %}
+  {% include '_cabecalho.html' %}
+
+  <main class="dossie-shell">
+    <div class="dossie-top-nav">
+      <a href="{{ url_for('pagina_evidencias') }}" class="dossie-back">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Voltar para evidências
+      </a>
+      <a href="{{ url_for('exportar_pdf_evidencia', registro_id=evidencia.id) }}" class="btn-export-pdf">
+        Exportar ficha em PDF
+      </a>
+    </div>
+
+    <article class="ficha-card">
+      <div class="dossie-kicker">
+        <span class="protocolo-tag">{{ evidencia.id|codigo_evidencia }}</span>
+        <span class="cat-badge">{{ evidencia.tipo or 'Categoria não informada' }}</span>
+      </div>
+
+      <h1 class="dossie-title">Ficha de Cadeia de Custódia</h1>
+
+      <dl class="ficha-grid">
+        <div class="dossie-meta-item">
+          <dt>Código de Custódia</dt>
+          <dd>{{ evidencia.id|codigo_evidencia }}</dd>
+        </div>
+        <div class="dossie-meta-item">
+          <dt>Categoria</dt>
+          <dd>{{ evidencia.tipo or 'Não informada' }}</dd>
+        </div>
+        <div class="dossie-meta-item">
+          <dt>Data da Coleta</dt>
+          <dd>{{ evidencia.data_coleta|formatar_data }}</dd>
+        </div>
+        <div class="dossie-meta-item">
+          <dt>Local Encontrada</dt>
+          <dd>{{ evidencia.local_encontrada or 'Não informado' }}</dd>
+        </div>
+      </dl>
+
+      <div class="panel-toolbar" style="margin-top:24px;">
+        <h2><span>01.</span> Descrição Detalhada da Evidência</h2>
+      </div>
+      <div class="dossie-desc-box">{{ evidencia.descricao or 'Nenhuma descrição registrada.' }}</div>
+
+      {% if evidencia.caso_id %}
+        <div class="caso-vinculo-box">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span class="protocolo-tag">{{ evidencia.caso_id|protocolo_caso }}</span>
+              {% if evidencia.caso_status %}
+                <span class="status-badge status-badge--{{ evidencia.caso_status|status_classe }}">{{ evidencia.caso_status }}</span>
+              {% endif %}
+            </div>
+            <strong>{{ evidencia.caso_titulo or ('Caso #' ~ evidencia.caso_id) }}</strong>
+            {% if evidencia.caso_tipo_crime %}
+              <div style="font-size:12.5px;color:#8c8c90;margin-top:2px;">{{ evidencia.caso_tipo_crime }}</div>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('detalhes_caso', caso_id=evidencia.caso_id) }}#aba-evidencias" class="btn-acao-red">
+            Abrir dossiê do caso →
+          </a>
+        </div>
+      {% endif %}
+    </article>
+  </main>
+
+</body>
+</html>

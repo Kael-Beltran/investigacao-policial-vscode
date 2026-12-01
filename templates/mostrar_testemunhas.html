@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Investigação Policial – Testemunhas</title>
+{% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dossie.css') }}">
+{% include '_datatables_css.html' %}
+</head>
+<body class="site">
+
+{% set ativo = 'testemunhas' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Banco de Dados: <span class="red">Testemunhas</span></h1>
+
+    <div class="toolbar-top">
+        <a href="{{ url_for('pagina_nova_testemunha') }}" class="btn-acao-red">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Cadastrar testemunha
+        </a>
+        {% if testemunhas %}
+        <div class="pdf-bar">
+            <a href="{{ url_for('exportar_pdf_testemunhas') }}" class="btn-export-pdf">Exportar todas as testemunhas em PDF</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if testemunhas %}
+        <div class="tabela-dados">
+            <table class="js-datatable">
+                <thead>
+                    <tr>
+                        <th>Testemunha</th>
+                        <th>Telefone</th>
+                        <th>Endereço</th>
+                        <th>Resumo do Depoimento</th>
+                        <th>Caso</th>
+                        <th class="no-sort">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in testemunhas %}
+                    <tr>
+                        <td>
+                            <a class="pessoa-cell" href="{{ url_for('detalhes_testemunha', testemunha_id=t.id) }}">
+                                <img class="avatar avatar--sm avatar--testemunha" src="{{ url_for('static', filename='img/avatar-testemunha.svg') }}" alt="" width="42" height="42" loading="lazy">
+                                <strong>{{ t.nome }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ t.telefone or '—' }}</td>
+                        <td>{{ t.endereco or '—' }}</td>
+                        <td><span class="col-desc">{{ t.depoimento or 'Sem depoimento registrado' }}</span></td>
+                        <td>
+                            {% if t.caso_id %}
+                              <a class="protocolo-tag" href="{{ url_for('detalhes_caso', caso_id=t.caso_id) }}">
+                                {{ t.caso_id|protocolo_caso }}
+                              </a>
+                            {% else %}
+                              —
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="acoes-tabela">
+                                <a class="btn-acao btn-acao--sm" href="{{ url_for('detalhes_testemunha', testemunha_id=t.id) }}">Ver ficha</a>
+                                <a class="btn-export-pdf btn-export-pdf--sm" href="{{ url_for('exportar_pdf_testemunha', registro_id=t.id) }}">PDF</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Nenhuma testemunha cadastrada no sistema no momento.</p>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar à Página Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+</div>
+
+{% include '_datatables_js.html' %}
+
+</body>
+</html>

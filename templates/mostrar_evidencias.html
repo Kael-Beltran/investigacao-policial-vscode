@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Investigação Policial – Evidências</title>
+{% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='exportar-pdf.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dossie.css') }}">
+{% include '_datatables_css.html' %}
+</head>
+<body class="site">
+
+{% set ativo = 'evidencias' %}
+{% include '_cabecalho.html' %}
+
+<div class="container">
+    <h1>Cadeia de Custódia: <span class="red">Evidências</span></h1>
+
+    <div class="toolbar-top">
+        <a href="{{ url_for('pagina_nova_evidencia') }}" class="btn-acao-red">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar evidência
+        </a>
+        {% if evidencias %}
+        <div class="pdf-bar">
+            <a href="{{ url_for('exportar_pdf_evidencias') }}" class="btn-export-pdf">Exportar todas as evidências em PDF</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <nav class="filter-pills" aria-label="Filtrar evidências por categoria">
+        <a href="{{ url_for('pagina_evidencias') }}" class="filter-pill {% if not tipo_filtro %}is-active{% endif %}">Todas</a>
+        {% for cat in categorias %}
+            <a href="{{ url_for('pagina_evidencias', tipo=cat) }}"
+               class="filter-pill {% if tipo_filtro|lower == cat|lower %}is-active{% endif %}">
+               {{ cat }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if evidencias %}
+        <div class="tabela-dados">
+            <table class="js-datatable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th>Local / Coleta</th>
+                        <th>Caso</th>
+                        <th class="no-sort">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in evidencias %}
+                    <tr>
+                        <td><span class="protocolo-tag">{{ ev.id|codigo_evidencia }}</span></td>
+                        <td><span class="cat-badge">{{ ev.tipo or 'Outro' }}</span></td>
+                        <td>
+                            <a href="{{ url_for('detalhes_evidencia', evidencia_id=ev.id) }}" class="col-desc">
+                                {{ ev.descricao or 'Sem descrição' }}
+                            </a>
+                        </td>
+                        <td>
+                            <div>{{ ev.local_encontrada or '—' }}</div>
+                            <div style="font-size:12px;color:#8c8c90;">{{ ev.data_coleta|formatar_data }}</div>
+                        </td>
+                        <td>
+                            {% if ev.caso_id %}
+                              <a class="protocolo-tag" href="{{ url_for('detalhes_caso', caso_id=ev.caso_id) }}">
+                                {{ ev.caso_id|protocolo_caso }}
+                              </a>
+                            {% else %}
+                              —
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="acoes-tabela">
+                                <a class="btn-acao btn-acao--sm" href="{{ url_for('detalhes_evidencia', evidencia_id=ev.id) }}">Ver ficha</a>
+                                <a class="btn-export-pdf btn-export-pdf--sm" href="{{ url_for('exportar_pdf_evidencia', registro_id=ev.id) }}">PDF</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dossie-vazio">
+            {% if tipo_filtro %}
+                Nenhuma evidência encontrada na categoria <strong>{{ tipo_filtro }}</strong>.
+            {% else %}
+                Nenhuma evidência registrada no sistema no momento.
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('home') }}">Voltar à Página Inicial
+        <span><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></span>
+    </a>
+</div>
+
+{% include '_datatables_js.html' %}
+
+</body>
+</html>
