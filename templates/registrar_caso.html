@@ -6,7 +6,8 @@
 
     <title>Registrar Caso | Investigação Policial</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    {% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -200,53 +201,7 @@ rel="stylesheet"href="{{ url_for('static', filename='site.css') }}">
 
     </main>
 
-    <script>
-        const tipoSelect = document.getElementById("tipo");
-        const outroContainer = document.getElementById("outroTipoContainer");
-        const outroInput = document.getElementById("outroTipo");
-        const caseForm = document.getElementById("caseForm");
-
-        tipoSelect.addEventListener("change", function () {
-
-            const selecionouOutro = this.value === "Outro";
-
-            outroContainer.hidden = !selecionouOutro;
-
-            outroInput.disabled = !selecionouOutro;
-            outroInput.required = selecionouOutro;
-
-            if (selecionouOutro) {
-                outroInput.focus();
-            } else {
-                outroInput.value = "";
-            }
-
-        });
-
-        caseForm.addEventListener("submit", function (event) {
-
-            if (tipoSelect.value === "Outro") {
-
-                if (!outroInput.value.trim()) {
-                    event.preventDefault();
-                    outroInput.focus();
-                    outroInput.setCustomValidity("Informe o tipo de ocorrência.");
-                    outroInput.reportValidity();
-                    return;
-                }
-
-                tipoSelect.disabled = true;
-
-                outroInput.name = "tipo";
-                outroInput.disabled = false;
-            }
-
-        });
-
-        outroInput.addEventListener("input", function () {
-            this.setCustomValidity("");
-        });
-    </script>
+    <script src="{{ url_for('arquivos_js', nome='registrar_caso.js') }}" defer></script>
 
 </body>
 </html>

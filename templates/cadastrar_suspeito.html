@@ -7,7 +7,8 @@
 
   <title>Cadastrar suspeito | Central de Investigações</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  {% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@ rel="stylesheet"href="{{ url_for('static', filename='site.css') }}">
             <span>{{ mensagem }}</span>
 
             <button type="button" aria-label="Fechar mensagem"
-                    onclick="this.parentElement.remove()">
+                    data-fechar-mensagem>
               &times;
             </button>
           </div>
@@ -185,54 +186,7 @@ rel="stylesheet"href="{{ url_for('static', filename='site.css') }}">
 
   </main>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const nascimento = document.getElementById("nascimento");
-      const cpf = document.getElementById("cpf");
-
-      if (nascimento) {
-        const hoje = new Date();
-        const dataMaxima = new Date(
-          hoje.getFullYear() - 120,
-          hoje.getMonth(),
-          hoje.getDate()
-        );
-
-        const formatarData = (data) => {
-          const ano = data.getFullYear();
-          const mes = String(data.getMonth() + 1).padStart(2, "0");
-          const dia = String(data.getDate()).padStart(2, "0");
-          return `${ano}-${mes}-${dia}`;
-        };
-
-        nascimento.max = formatarData(hoje);
-        nascimento.min = formatarData(dataMaxima);
-      }
-
-      if (cpf) {
-        cpf.addEventListener("input", function () {
-          let valor = cpf.value.replace(/\D/g, "").slice(0, 11);
-
-          valor = valor.replace(
-            /^(\d{3})(\d)/,
-            "$1.$2"
-          );
-
-          valor = valor.replace(
-            /^(\d{3})\.(\d{3})(\d)/,
-            "$1.$2.$3"
-          );
-
-          valor = valor.replace(
-            /^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/,
-            "$1.$2.$3-$4"
-          );
-
-          cpf.value = valor;
-        });
-      }
-    });
-  </script>
+  <script src="{{ url_for('arquivos_js', nome='cadastrar_suspeito_campos.js') }}" defer></script>
 
 </body>
 </html>

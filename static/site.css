@@ -22,8 +22,22 @@ body.site {
   padding: 32px 48px 48px;
   color: var(--c-ink);
   font: 400 15px/1.5 "Manrope", sans-serif;
+  background: transparent;
+}
+
+/* Fundo em camada fixa própria: dá o mesmo visual do "background-attachment: fixed",
+   mas sem repintar a página inteira a cada rolagem (era isso que deixava lento). */
+html {
+  background: #0c0c0d;
+}
+
+body.site::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background: radial-gradient(120% 90% at 30% 100%, #17171a 0%, var(--c-bg) 60%);
-  background-attachment: fixed;
+  pointer-events: none;
 }
 
 body.site a {
@@ -67,6 +81,9 @@ body.site a:focus-visible {
 }
 
 .site .capa-hot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
   color: var(--c-muted);
   white-space: nowrap;
@@ -76,7 +93,12 @@ body.site a:focus-visible {
   color: var(--c-ink);
   font-weight: 700;
   font-size: 15px;
-  margin-left: 6px;
+  margin-left: 0;
+}
+
+.site .capa-hot .material-icons {
+  font-size: 18px;
+  color: var(--c-red);
 }
 
 .site .site-menu {
@@ -86,7 +108,7 @@ body.site a:focus-visible {
   width: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
+  gap: 8px 22px;
   justify-content: center;
   border: 0;
 }
@@ -94,18 +116,40 @@ body.site a:focus-visible {
 .site .site-menu a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   font-size: 12.5px;
   color: var(--c-muted);
 }
 
-.site .site-menu a::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #55555a;
-  order: -1;
+/* Ícones do Material Icons (os mesmos do Materialize) */
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  font-family: "Material Icons";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  opacity: 0;
+  transition: opacity .15s, color .2s;
+}
+
+html.icons-ok .material-icons {
+  opacity: 1;
+}
+
+.site .site-menu a .material-icons {
+  font-size: 18px;
 }
 
 .site .site-menu a:hover,
@@ -113,9 +157,9 @@ body.site a:focus-visible {
   color: var(--c-ink);
 }
 
-.site .site-menu a:hover::after,
-.site .site-menu a[aria-current]::after {
-  background: var(--c-red);
+.site .site-menu a:hover .material-icons,
+.site .site-menu a[aria-current] .material-icons {
+  color: var(--c-red);
 }
 
 .site .container {
@@ -505,10 +549,6 @@ body.site a:focus-visible {
     justify-content: flex-start;
   }
 
-  .site .site-menu a::after {
-    display: none;
-  }
-
   .site .site-menu a[aria-current] {
     color: var(--c-red);
   }
@@ -556,10 +596,6 @@ img, svg, video {
 }
 
 @media (max-width: 900px) {
-  body.site {
-    background-attachment: scroll;
-  }
-
   .site .site-menu {
     gap: 2px 20px;
   }

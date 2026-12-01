@@ -1,5 +1,7 @@
 import os
 import re
+import threading
+import time
 import unicodedata
 from datetime import date
 import calendar
@@ -38,12 +40,110 @@ def resumo(erro):
     return linhas[0] if linhas else type(erro).__name__
 
 
+# ---------------------------------------------------------------------------
+# Pool de conexões
+#
+# Abrir uma conexão nova com o banco (TCP + TLS + login) custa de 100 a 500 ms,
+# principalmente em bancos remotos como o Neon. Antes, cada consulta abria e
+# fechava uma conexão: o painel fazia 5 e a página de um caso fazia 7.
+# Agora as conexões ficam guardadas e são reaproveitadas entre as consultas
+# (e entre requisições, enquanto a instância estiver "quente").
+# ---------------------------------------------------------------------------
+_MAX_OCIOSAS = 4          # quantas conexões guardar para reuso
+_TESTAR_APOS = 20         # segundos parada: testa a conexão antes de reusar
+_ociosas = []             # lista de (conexao, instante_do_ultimo_uso)
+_trava_pool = threading.Lock()
+
+
+def _abrir_conexao():
+    return psycopg2.connect(
+        DATABASE_URL,
+        connect_timeout=10,
+        keepalives=1,
+        keepalives_idle=30,
+        keepalives_interval=10,
+        keepalives_count=3,
+    )
+
+
+def _conexao_viva(con, ultimo_uso):
+    if con.closed:
+        return False
+    if time.monotonic() - ultimo_uso < _TESTAR_APOS:
+        return True
+    # Ficou parada um tempo: o servidor pode ter derrubado a conexão.
+    try:
+        con.autocommit = True
+        with con.cursor() as cur:
+            cur.execute("SELECT 1")
+        return True
+    except Exception:
+        return False
+
+
+def _pegar_do_pool():
+    while True:
+        with _trava_pool:
+            if not _ociosas:
+                return None
+            con, ultimo_uso = _ociosas.pop()
+        if _conexao_viva(con, ultimo_uso):
+            return con
+        try:
+            con.close()
+        except Exception:
+            pass
+
+
+def _devolver_ao_pool(con):
+    try:
+        if con.closed:
+            return
+        # Nunca devolve uma conexão com transação aberta ou em erro.
+        if con.info.transaction_status != psycopg2.extensions.TRANSACTION_STATUS_IDLE:
+            con.rollback()
+        con.autocommit = False
+        with _trava_pool:
+            if len(_ociosas) < _MAX_OCIOSAS:
+                _ociosas.append((con, time.monotonic()))
+                return
+    except Exception:
+        pass
+    try:
+        con.close()
+    except Exception:
+        pass
+
+
+class _ConexaoDoPool:
+    """Funciona como uma conexão comum, mas close() devolve ao pool."""
+
+    def __init__(self, con):
+        self._con = con
+        self._devolvida = False
+
+    def __getattr__(self, nome):
+        return getattr(self._con, nome)
+
+    def close(self):
+        if not self._devolvida:
+            self._devolvida = True
+            _devolver_ao_pool(self._con)
+
+
+def obter_conexao():
+    """Entrega uma conexão (do pool ou nova). Levanta exceção se falhar."""
+    con = _pegar_do_pool() or _abrir_conexao()
+    con.autocommit = False
+    return _ConexaoDoPool(con)
+
+
 def conectar():
     if not DATABASE_URL:
         flash("DATABASE_URL não foi encontrada.", "erro")
         return None
     try:
-        return psycopg2.connect(DATABASE_URL, connect_timeout=10)
+        return obter_conexao()
     except Exception as erro:
         print("Erro ao conectar ao banco:", erro)
         flash(f"Erro ao conectar ao banco de dados: {resumo(erro)}", "erro")
@@ -132,6 +232,7 @@ def consultar(sql, params=()):
     if not con:
         return []
     try:
+        con.autocommit = True  # consulta simples: dispensa BEGIN/COMMIT
         with con.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(sql, params)
             return cur.fetchall()
@@ -246,19 +347,35 @@ _equipe_pronta = False
 def garantir_tabelas_equipe():
     """Cria a tabela da equipe (e as colunas usadas pelos investigadores) se faltarem.
 
-    Roda uma vez por processo. Assim a equipe funciona mesmo que o schema.sql
-    mais novo ainda não tenha sido executado no banco.
+    Roda uma vez por processo. Primeiro só LÊ o catálogo para ver se falta algo;
+    os comandos ALTER/CREATE (que travam a tabela) só rodam quando necessário.
     """
     global _equipe_pronta
     if _equipe_pronta or not DATABASE_URL:
         return
     try:
-        con = psycopg2.connect(DATABASE_URL, connect_timeout=10)
+        con = obter_conexao()
     except Exception as erro:
         print("Não foi possível preparar as tabelas da equipe:", erro)
         return
     try:
         with con.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    to_regclass('public.caso_investigadores') IS NOT NULL,
+                    (SELECT COUNT(*) FROM information_schema.columns
+                      WHERE table_name = 'investigadores'
+                        AND column_name IN ('matricula', 'telefone'))
+                """
+            )
+            tabela_existe, colunas = cur.fetchone()
+
+            if tabela_existe and colunas == 2:
+                con.rollback()
+                _equipe_pronta = True
+                return
+
             cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS matricula TEXT")
             cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS telefone TEXT")
             cur.execute(
@@ -297,6 +414,36 @@ def buscar_equipe(caso_id):
         """,
         (caso_id,)
     )
+
+
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 30
+
+
+@app.url_defaults
+def versionar_estaticos(endpoint, values):
+    """Acrescenta ?v=<data do arquivo> nos CSS/JS: com cache longo, ao editar
+    um arquivo o navegador baixa a versão nova automaticamente."""
+    if endpoint == "static" and "filename" in values and "v" not in values:
+        try:
+            caminho = os.path.join(app.static_folder, values["filename"])
+            values["v"] = int(os.path.getmtime(caminho))
+        except OSError:
+            pass
+
+    if endpoint == "arquivos_js" and "nome" in values and "v" not in values:
+        try:
+            caminho = os.path.join(app.root_path, "js", values["nome"])
+            values["v"] = int(os.path.getmtime(caminho))
+        except OSError:
+            pass
+
+
+@app.after_request
+def cache_dos_arquivos(resposta):
+    """Deixa o navegador guardar CSS, JS e imagens (menos requisições a cada página)."""
+    if request.endpoint in ("static", "arquivos_js") and resposta.status_code == 200:
+        resposta.headers["Cache-Control"] = "public, max-age=2592000"
+    return resposta
 
 
 @app.before_request

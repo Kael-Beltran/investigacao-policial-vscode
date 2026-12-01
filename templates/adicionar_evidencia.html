@@ -7,7 +7,8 @@
 
     <title>Adicionar Evidência | Investigação Policial</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    {% include '_icones.html' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -291,23 +292,7 @@
 
     </main>
 
-    <script>
-        (function () {
-            var tipo = document.getElementById("tipo");
-            var caixa = document.getElementById("tipoOutroBox");
-            var outro = document.getElementById("tipo_outro");
-
-            function atualizar() {
-                var mostrar = tipo.value === "Outro";
-                caixa.hidden = !mostrar;
-                outro.required = mostrar;
-                if (mostrar) { outro.focus(); } else { outro.value = ""; }
-            }
-
-            tipo.addEventListener("change", atualizar);
-            atualizar();
-        })();
-    </script>
+    <script src="{{ url_for('arquivos_js', nome='adicionar_evidencia.js') }}" defer></script>
 
 </body>
 
