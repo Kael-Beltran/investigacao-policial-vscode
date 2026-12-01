@@ -12,7 +12,6 @@
 </head>
 <body>
 
-<!-- ===== NOVA CAPA ===== -->
 <main class="capa">
   <div class="capa-slab" aria-hidden="true"></div>
 
@@ -38,7 +37,6 @@
   </header>
 
   <section class="capa-mid">
-    
 
     <div>
       <h1 class="capa-title">Crimes, mistérios e suspense.</h1>
@@ -50,6 +48,7 @@
 
     <ul class="capa-menu" aria-label="Principal">
       <li><a href="{{ url_for('home') }}" aria-current="page">Início</a></li>
+      <li><a href="{{ url_for('painel') }}">Painel</a></li>
       <li><a href="{{ url_for('pagina_casos') }}">Casos</a></li>
       <li><a href="{{ url_for('pagina_investigadores') }}">Investigadores</a></li>
       <li><a href="{{ url_for('pagina_suspeitos') }}">Suspeitos</a></li>
@@ -66,10 +65,6 @@
   </footer>
 </main>
 
-
-
-
-<!-- ===== SEÇÕES ABAIXO DA CAPA (mantidas) ===== -->
 <section class="sobre" id="sobre">
   <h2 class="sobre-title">Central de Investigação<br>e Registro de Casos</h2>
 

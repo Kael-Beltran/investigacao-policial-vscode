@@ -14,6 +14,11 @@
 
     <link
         rel="stylesheet"
+        href="{{ url_for('static', filename='site.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
         href="{{ url_for('static', filename='adicionar_evidencia.css') }}"
     >
 
@@ -22,23 +27,18 @@
 <body class="site">
 
     {% set ativo = 'adicionar' %}
-{% include '_cabecalho.html' %}
+    {% include '_cabecalho.html' %}
 
-<div class="page-back">
-    <a
+    <main class="page-shell">
+
+        <div class="page-back">
+            <a
                 href="{{ url_for('pagina_adicionar_informacoes') }}"
                 class="back-link"
             >
                 Voltar ao painel <span>↗</span>
             </a>
-</div>
-
-<main class="page-shell">
-
-
-        
-
-
+        </div>
 
         <section class="form-card">
 
@@ -61,7 +61,6 @@
 
             </div>
 
-
             <form
                 action="{{ url_for('salvar_evidencia') }}"
                 method="POST"
@@ -69,9 +68,6 @@
             >
 
                 <div class="form-grid">
-
-
-                    <!-- DESCRIÇÃO -->
 
                     <div class="field field-full">
 
@@ -94,9 +90,6 @@
                         </span>
 
                     </div>
-
-
-                    <!-- TIPO -->
 
                     <div class="field">
 
@@ -151,6 +144,22 @@
 
                     </div>
 
+                    <div class="field" id="tipoOutroBox" hidden>
+
+                        <label for="tipo_outro">
+                            Especifique o tipo
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="tipo_outro"
+                            name="tipo_outro"
+                            placeholder="Ex.: Arma branca, roupa, celular..."
+                            maxlength="100"
+                        >
+
+                    </div>
 
                     <div class="field">
 
@@ -170,7 +179,6 @@
 
                     </div>
 
-
                     <div class="field">
 
                         <label for="data_coleta">
@@ -186,7 +194,6 @@
                         >
 
                     </div>
-
 
                     <div class="field">
 
@@ -210,9 +217,7 @@
 
                     </div>
 
-
                 </div>
-
 
                 <div class="form-notice">
 
@@ -240,12 +245,10 @@
 
                 </button>
 
-
                 <p
                     class="form-message"
                     id="formMessage"
                 ></p>
-
 
                 <div class="form-bottom">
 
@@ -259,7 +262,6 @@
                         Voltar para registros
 
                     </a>
-
 
                     <span class="required-note">
 
@@ -289,6 +291,24 @@
 
     </main>
 
+    <script>
+        (function () {
+            var tipo = document.getElementById("tipo");
+            var caixa = document.getElementById("tipoOutroBox");
+            var outro = document.getElementById("tipo_outro");
+
+            function atualizar() {
+                var mostrar = tipo.value === "Outro";
+                caixa.hidden = !mostrar;
+                outro.required = mostrar;
+                if (mostrar) { outro.focus(); } else { outro.value = ""; }
+            }
+
+            tipo.addEventListener("change", atualizar);
+            atualizar();
+        })();
+    </script>
+
 </body>
 
-</html>
+</html>

@@ -544,3 +544,72 @@ body.site a:focus-visible {
     gap: 12px 18px;
   }
 }
+
+/* ---------- Celular ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img, svg, video {
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  body.site {
+    background-attachment: scroll;
+  }
+
+  .site .site-menu {
+    gap: 2px 20px;
+  }
+
+  .site .site-menu a {
+    padding: 9px 0;
+  }
+
+  .site .container > p,
+  .site .form-heading p {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .site .container {
+    padding-top: 26px;
+  }
+
+  .site .container h1::after {
+    margin: 16px 0 22px;
+  }
+
+  .site .case-card,
+  .site .investigator-card,
+  .site .suspect-card,
+  .site .option-card {
+    padding: 18px;
+  }
+
+  .site .case-card h3,
+  .site .investigator-card h3,
+  .site .suspect-card h3,
+  .site .option-card h3 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .site .field input,
+  .site .field select,
+  .site .field textarea {
+    font-size: 16px;
+  }
+
+  .site .submit-button {
+    width: 100%;
+  }
+
+  .site .back-btn span {
+    width: 44px;
+    height: 44px;
+  }
+}

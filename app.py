@@ -1,10 +1,11 @@
 import os
 import re
+import unicodedata
 from datetime import date
 import calendar
 import psycopg2
 import psycopg2.extras
-from create_pdf import criar_pdf, criar_pdf_caso, criar_pdf_investigador
+from create_pdf import criar_pdf, criar_pdf_caso, criar_pdf_investigador, criar_pdf_registro
 from flask import Flask, flash, redirect, render_template, request, send_file, send_from_directory, url_for, session
 from werkzeug.security import check_password_hash
 
@@ -16,7 +17,7 @@ except ImportError:
 
 app = Flask(__name__)
 
-# Em produção, configure SECRET_KEY nas variáveis de ambiente da Vercel.
+
 app.secret_key = os.getenv("SECRET_KEY")
 if not app.secret_key:
     if os.getenv("VERCEL"):
@@ -57,7 +58,7 @@ def validar_cpf(cpf):
     if cpf == cpf[0] * 11:
         return False
 
-    # Calcula o primeiro dígito verificador
+
     soma = sum(
         int(cpf[i]) * (10 - i)
         for i in range(9)
@@ -69,7 +70,7 @@ def validar_cpf(cpf):
     if digito1 != int(cpf[9]):
         return False
 
-    # Calcula o segundo dígito verificador
+
     soma = sum(
         int(cpf[i]) * (11 - i)
         for i in range(10)
@@ -92,11 +93,11 @@ def validar_data_nascimento(data_texto):
 
     hoje = date.today()
 
-    # Impede datas futuras
+
     if nascimento > hoje:
         return False
 
-    # Limite de 120 anos
+
     ano_limite = hoje.year - 120
     mes_limite = hoje.month
     dia_limite = min(
@@ -110,6 +111,21 @@ def validar_data_nascimento(data_texto):
         return False
 
     return True
+
+def nome_arquivo(texto, padrao="arquivo"):
+    """Transforma um titulo em nome de arquivo seguro (sem acentos ou simbolos)."""
+    texto = unicodedata.normalize("NFKD", str(texto or ""))
+    texto = texto.encode("ascii", "ignore").decode("ascii")
+    texto = re.sub(r"[^A-Za-z0-9]+", "_", texto).strip("_")[:60]
+    return texto or padrao
+
+
+def titulo_do_caso(caso_id):
+    if not caso_id:
+        return None
+    caso = consultar("SELECT titulo FROM casos WHERE id = %s", (caso_id,))
+    return caso[0]["titulo"] if caso else None
+
 
 def consultar(sql, params=()):
     con = conectar()
@@ -171,6 +187,118 @@ def avisar(ok, texto):
         flash(texto, "ok")
 
 
+def ids_investigadores_form():
+    """Lê os investigadores marcados no formulário (campo "investigador_ids").
+
+    Retorna uma lista de ids inteiros, sem repetição e na ordem recebida.
+    Lista vazia é válida (caso sem equipe). Retorna None se algum valor for inválido.
+    """
+    ids = []
+    for valor in request.form.getlist("investigador_ids"):
+        valor = (valor or "").strip()
+        if not re.fullmatch(r"[0-9]+", valor):
+            return None
+        numero = int(valor)
+        if not 0 < numero <= 9223372036854775807:
+            return None
+        if numero not in ids:
+            ids.append(numero)
+    return ids
+
+
+def salvar_vinculos_investigadores(con, caso_id, investigador_ids):
+    """Substitui a equipe do caso pelos investigadores informados.
+
+    Não faz commit nem rollback: quem chama controla a transação, assim o caso
+    e a equipe são gravados juntos (ou nenhum dos dois).
+    Levanta ValueError se algum investigador não existir.
+    """
+    with con.cursor() as cur:
+        if investigador_ids:
+            cur.execute(
+                "SELECT id FROM investigadores WHERE id = ANY(%s)",
+                (investigador_ids,)
+            )
+            existentes = {linha[0] for linha in cur.fetchall()}
+            if existentes != set(investigador_ids):
+                raise ValueError(
+                    "Um ou mais investigadores selecionados não existem."
+                )
+
+        cur.execute(
+            "DELETE FROM caso_investigadores WHERE caso_id = %s",
+            (caso_id,)
+        )
+        for investigador_id in investigador_ids:
+            cur.execute(
+                """
+                INSERT INTO caso_investigadores (caso_id, investigador_id)
+                VALUES (%s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (caso_id, investigador_id)
+            )
+
+
+_equipe_pronta = False
+
+
+def garantir_tabelas_equipe():
+    """Cria a tabela da equipe (e as colunas usadas pelos investigadores) se faltarem.
+
+    Roda uma vez por processo. Assim a equipe funciona mesmo que o schema.sql
+    mais novo ainda não tenha sido executado no banco.
+    """
+    global _equipe_pronta
+    if _equipe_pronta or not DATABASE_URL:
+        return
+    try:
+        con = psycopg2.connect(DATABASE_URL, connect_timeout=10)
+    except Exception as erro:
+        print("Não foi possível preparar as tabelas da equipe:", erro)
+        return
+    try:
+        with con.cursor() as cur:
+            cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS matricula TEXT")
+            cur.execute("ALTER TABLE investigadores ADD COLUMN IF NOT EXISTS telefone TEXT")
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS caso_investigadores (
+                    caso_id BIGINT NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+                    investigador_id BIGINT NOT NULL REFERENCES investigadores(id) ON DELETE CASCADE,
+                    PRIMARY KEY (caso_id, investigador_id)
+                )
+                """
+            )
+            cur.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_caso_investigadores_investigador_id
+                ON caso_investigadores (investigador_id)
+                """
+            )
+        con.commit()
+        _equipe_pronta = True
+    except Exception as erro:
+        con.rollback()
+        print("Não foi possível preparar as tabelas da equipe:", erro)
+    finally:
+        con.close()
+
+
+def buscar_equipe(caso_id):
+    """Investigadores que trabalham no caso, em ordem alfabética."""
+    return consultar(
+        """
+        SELECT i.*
+        FROM investigadores i
+        JOIN caso_investigadores ci ON ci.investigador_id = i.id
+        WHERE ci.caso_id = %s
+        ORDER BY i.nome
+        """,
+        (caso_id,)
+    )
+
+
 @app.before_request
 def proteger_paginas():
     paginas_publicas = {"home", "login", "arquivos_js", "static"}
@@ -182,8 +310,7 @@ def proteger_paginas():
         flash("Faça login para acessar essa página.", "erro")
         return redirect(url_for("login"))
 
-
-
+    garantir_tabelas_equipe()
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -240,6 +367,27 @@ def home():
     return render_template("index.html")
 
 
+@app.route("/painel")
+def painel():
+    totais = consultar(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM casos) AS casos,
+            (SELECT COUNT(*) FROM evidencias) AS evidencias,
+            (SELECT COUNT(*) FROM suspeitos) AS suspeitos,
+            (SELECT COUNT(*) FROM testemunhas) AS testemunhas
+        """
+    )
+    return render_template(
+        "painel.html",
+        totais=totais[0] if totais else None,
+        ultimos_casos=consultar("SELECT * FROM casos ORDER BY id DESC LIMIT 5"),
+        ultimas_evidencias=consultar("SELECT * FROM evidencias ORDER BY id DESC LIMIT 5"),
+        ultimos_suspeitos=consultar("SELECT * FROM suspeitos ORDER BY id DESC LIMIT 5"),
+        ultimas_testemunhas=consultar("SELECT * FROM testemunhas ORDER BY id DESC LIMIT 5")
+    )
+
+
 @app.route("/casos")
 def pagina_casos():
     return render_template(
@@ -258,19 +406,8 @@ def detalhes_caso(caso_id):
     if not caso:
         return "Caso não encontrado", 404
 
-    investigadores_vinculados = consultar(
-        """
-        SELECT investigador_id
-        FROM caso_investigadores
-        WHERE caso_id = %s
-        """,
-        (caso_id,)
-    )
-
-    investigadores_vinculados_ids = [
-        item["investigador_id"]
-        for item in investigadores_vinculados
-    ]
+    equipe = buscar_equipe(caso_id)
+    investigadores_vinculados_ids = [item["id"] for item in equipe]
 
     return render_template(
         "detalhes_caso.html",
@@ -290,7 +427,8 @@ def detalhes_caso(caso_id):
         investigadores=consultar(
             "SELECT * FROM investigadores ORDER BY nome"
         ),
-        investigadores_vinculados_ids=investigadores_vinculados_ids
+        investigadores_vinculados_ids=investigadores_vinculados_ids,
+        equipe=equipe
     )
 
 @app.route("/investigador/<int:investigador_id>")
@@ -339,7 +477,23 @@ def salvar_equipe_caso(caso_id):
 
         salvar_vinculos_investigadores(con, caso_id, investigador_ids)
         con.commit()
-        flash("Equipe do caso atualizada com sucesso.", "ok")
+
+
+        with con.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM caso_investigadores WHERE caso_id = %s",
+                (caso_id,)
+            )
+            gravados = cur.fetchone()[0]
+
+        if gravados != len(investigador_ids):
+            flash("A equipe foi enviada, mas não foi possível confirmar a gravação.", "erro")
+        elif gravados == 0:
+            flash("Equipe removida: o caso está sem investigadores.", "ok")
+        elif gravados == 1:
+            flash("Equipe salva: 1 investigador no caso.", "ok")
+        else:
+            flash(f"Equipe salva: {gravados} investigadores no caso.", "ok")
     except ValueError as erro:
         con.rollback()
         flash(str(erro), "erro")
@@ -444,12 +598,12 @@ def salvar_suspeito():
     endereco = campo("endereco")
     caso_id = campo("caso_id")
 
-    # Verifica o CPF
+
     if not validar_cpf(cpf):
         flash("CPF inválido! Digite um CPF com dígitos verificadores válidos.", "erro")
         return redirect(url_for("pagina_novo_suspeito"))
 
-    # Verifica a data de nascimento
+
     if not validar_data_nascimento(nascimento):
         flash(
             "Data de nascimento inválida! Informe uma data entre hoje e 120 anos atrás.",
@@ -457,7 +611,7 @@ def salvar_suspeito():
         )
         return redirect(url_for("pagina_novo_suspeito"))
 
-    # Realiza o cadastro
+
     ok = executar(
         """
         INSERT INTO suspeitos
@@ -483,11 +637,19 @@ def salvar_suspeito():
 
 @app.route("/salvar-evidencia", methods=["POST"])
 def salvar_evidencia():
+    tipo = campo("tipo")
+    if tipo == "Outro":
+        especificado = campo("tipo_outro")
+        if not especificado:
+            flash("Especifique o tipo da evidência.", "erro")
+            return redirect(url_for("pagina_nova_evidencia"))
+        tipo = f"Outro: {especificado[:100]}"
+
     ok = executar(
         "INSERT INTO evidencias (descricao, tipo, local_encontrada, data_coleta, caso_id) VALUES (%s, %s, %s, %s, %s)",
         (
             campo("descricao"),
-            campo("tipo"),
+            tipo,
             campo("local_encontrada"),
             campo("data_coleta"),
             campo("caso_id")
@@ -544,14 +706,15 @@ def exportar_pdf_caso(caso_id):
         caso,
         suspeitos,
         evidencias,
-        testemunhas
+        testemunhas,
+        equipe=buscar_equipe(caso_id)
     )
 
     return send_file(
         arquivo,
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"caso_{caso_id}.pdf"
+        download_name=f"{nome_arquivo(caso['titulo'], f'caso_{caso_id}')}.pdf"
     )
 
 
@@ -579,24 +742,117 @@ def exportar_pdf_investigador(investigador_id):
         arquivo,
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"investigador_{investigador_id}.pdf"
+        download_name=f"investigador_{nome_arquivo(investigador[0]['nome'], str(investigador_id))}.pdf"
     )
 
 
 @app.route("/exportar-pdf-suspeitos")
 def exportar_pdf_suspeitos():
-    dados = consultar("SELECT nome, cpf FROM suspeitos ORDER BY id")
-    lista = [
-        f"{x['nome'] or 'Não informado'} (CPF: {x['cpf'] or 'Não informado'})"
-        for x in dados
-    ]
-
-    return send_file(
-        criar_pdf(lista),
-        mimetype="application/pdf",
-        as_attachment=True,
-        download_name="relatorio_suspeitos.pdf"
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM suspeitos WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM suspeitos ORDER BY id")
+    arquivo = criar_pdf_registro(
+        f"Suspeitos do Caso #{caso_id}" if caso_id else "Relatorio de Suspeitos",
+        dados,
+        [("ID", "id"), ("Nome", "nome"), ("CPF", "cpf"),
+         ("Data de nascimento", "data_nascimento"), ("Endereco", "endereco"),
+         ("Caso ID", "caso_id")]
     )
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=(f"suspeitos_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_suspeitos.pdf"))
+
+
+@app.route("/exportar-pdf-suspeito/<int:registro_id>")
+def exportar_pdf_suspeito(registro_id):
+    dados = consultar("SELECT * FROM suspeitos WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Suspeito nao encontrado", 404
+    arquivo = criar_pdf_registro("Ficha do Suspeito", dados,
+        [("ID", "id"), ("Nome", "nome"), ("CPF", "cpf"),
+         ("Data de nascimento", "data_nascimento"), ("Endereco", "endereco"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"suspeito_{registro_id}.pdf")
+
+
+@app.route("/exportar-pdf-casos")
+def exportar_pdf_casos():
+    dados = consultar("SELECT * FROM casos ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Casos", dados,
+        [("ID", "id"), ("Titulo", "titulo"), ("Tipo de crime", "tipo_crime"),
+         ("Descricao", "descricao")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_casos.pdf")
+
+
+@app.route("/exportar-pdf-investigadores")
+def exportar_pdf_investigadores():
+    dados = consultar("SELECT * FROM investigadores ORDER BY id")
+    arquivo = criar_pdf_registro("Relatorio de Investigadores", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Matricula", "matricula"),
+         ("Cargo", "cargo"), ("Telefone", "telefone"), ("Email", "email")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name="relatorio_investigadores.pdf")
+
+
+@app.route("/exportar-pdf-evidencias")
+def exportar_pdf_evidencias():
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM evidencias WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM evidencias ORDER BY id")
+    arquivo = criar_pdf_registro(
+        f"Evidencias do Caso #{caso_id}" if caso_id else "Relatorio de Evidencias", dados,
+        [("ID", "id"), ("Descricao", "descricao"), ("Tipo", "tipo"),
+         ("Local encontrada", "local_encontrada"), ("Data da coleta", "data_coleta"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=(f"evidencias_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_evidencias.pdf"))
+
+
+@app.route("/exportar-pdf-testemunhas")
+def exportar_pdf_testemunhas():
+    caso_id = request.args.get("caso_id", type=int)
+    if caso_id:
+        dados = consultar("SELECT * FROM testemunhas WHERE caso_id = %s ORDER BY id", (caso_id,))
+    else:
+        dados = consultar("SELECT * FROM testemunhas ORDER BY id")
+    arquivo = criar_pdf_registro(
+        f"Testemunhas do Caso #{caso_id}" if caso_id else "Relatorio de Testemunhas", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Telefone", "telefone"),
+         ("Endereco", "endereco"), ("Depoimento", "depoimento"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=(f"testemunhas_{nome_arquivo(titulo_do_caso(caso_id), f'caso_{caso_id}')}.pdf" if caso_id else "relatorio_testemunhas.pdf"))
+
+
+@app.route("/exportar-pdf-evidencia/<int:registro_id>")
+def exportar_pdf_evidencia(registro_id):
+    dados = consultar("SELECT * FROM evidencias WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Evidencia nao encontrada", 404
+    arquivo = criar_pdf_registro("Ficha da Evidencia", dados,
+        [("ID", "id"), ("Descricao", "descricao"), ("Tipo", "tipo"),
+         ("Local encontrada", "local_encontrada"), ("Data da coleta", "data_coleta"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"evidencia_{registro_id}.pdf")
+
+
+@app.route("/exportar-pdf-testemunha/<int:registro_id>")
+def exportar_pdf_testemunha(registro_id):
+    dados = consultar("SELECT * FROM testemunhas WHERE id = %s", (registro_id,))
+    if not dados:
+        return "Testemunha nao encontrada", 404
+    arquivo = criar_pdf_registro("Ficha da Testemunha", dados,
+        [("ID", "id"), ("Nome", "nome"), ("Telefone", "telefone"),
+         ("Endereco", "endereco"), ("Depoimento", "depoimento"),
+         ("Caso ID", "caso_id")])
+    return send_file(arquivo, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"testemunha_{registro_id}.pdf")
 
 
 @app.route("/js/<path:nome>")
@@ -605,13 +861,11 @@ def arquivos_js(nome):
         os.path.join(app.root_path, "js"),
         nome
     )
-    
+
 
 @app.route("/novo-investigador")
 def pagina_novo_investigador():
     return render_template("cadastrar_investigador.html")
-
-
 
 
 @app.route("/salvar-investigador", methods=["POST"])
@@ -641,8 +895,6 @@ def salvar_investigador():
         return redirect(url_for("pagina_investigadores"))
 
     return redirect(url_for("pagina_novo_investigador"))
-
-
 
 
 if __name__ == "__main__":
